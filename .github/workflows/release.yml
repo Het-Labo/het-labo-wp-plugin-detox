@@ -1,0 +1,35 @@
+# Bij een tag v* (bijvoorbeeld v1.3.1): de zip van de plugin bouwen en als release publiceren. De sites halen die zip
+# op via Plugin Update Checker (het-labo-wp-reset.php). De versie in de kop van de plugin moet gelijk zijn aan de tag.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versie nakijken
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          kop=$(grep -m1 -oP '^\s*\*\s*Version:\s*\K[0-9.]+' het-labo-wp-reset.php)
+          const=$(grep -m1 -oP "HLWR_VERSION', '\K[0-9.]+" het-labo-wp-reset.php)
+          echo "tag $tag, kop $kop, constante $const"
+          [ "$tag" = "$kop" ] && [ "$tag" = "$const" ] || { echo "Versie in de plugin ($kop / $const) is niet gelijk aan de tag ($tag)."; exit 1; }
+
+      - name: Zip bouwen
+        run: |
+          mkdir -p uit/het-labo-wp-reset
+          git archive HEAD | tar -x -C uit/het-labo-wp-reset
+          cd uit && zip -qr het-labo-wp-reset.zip het-labo-wp-reset
+
+      - name: Release publiceren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" uit/het-labo-wp-reset.zip --title "$GITHUB_REF_NAME" --generate-notes
