@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Het Labo WP Reset
- * Description:       Zet WordPress terug tot wat Het Labo nodig heeft: reacties en pingbacks volledig uit, de klassieke editor en klassieke widgets in plaats van de blokeditor, en geen overbodige styles, emoji-scripts en links in de &lt;head&gt;. Vaste werking, geen instellingen.
- * Version:           1.0.1
+ * Description:       Zet WordPress terug tot wat Het Labo nodig heeft: reacties en pingbacks volledig uit, de klassieke editor en klassieke widgets in plaats van de blokeditor, en geen overbodige styles, emoji-scripts en links in de &lt;head&gt;. Standaard staat alles uit; per onderdeel terug aan te zetten via Instellingen › WP Reset.
+ * Version:           1.1.0
  * Author:            Nick De Jaeger, Het Labo
  * Requires at least: 6.2
  * Requires PHP:      7.4
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HLWR_VERSION', '1.0.1' );
+define( 'HLWR_VERSION', '1.1.0' );
 define( 'HLWR_PATH', plugin_dir_path( __FILE__ ) );
 
 /*
@@ -30,7 +30,7 @@ $hlwr_updates->getVcsApi()->enableReleaseAssets( '/het-labo-wp-reset\.zip$/' );
 if ( defined( 'HETLABO_GITHUB_TOKEN' ) && HETLABO_GITHUB_TOKEN ) {
 	$hlwr_updates->setAuthentication( HETLABO_GITHUB_TOKEN );
 }
-// Zonder token: een melding onder de plugin in de lijst Plugins (deze plugin heeft geen eigen instellingenpagina).
+// Zonder token: een melding onder de plugin in de lijst Plugins.
 add_action( 'after_plugin_row_' . plugin_basename( __FILE__ ), function () {
 	if ( defined( 'HETLABO_GITHUB_TOKEN' ) && HETLABO_GITHUB_TOKEN ) {
 		return;
@@ -38,6 +38,7 @@ add_action( 'after_plugin_row_' . plugin_basename( __FILE__ ), function () {
 	echo '<tr class="plugin-update-tr active"><td colspan="4" class="plugin-update colspanchange"><div class="update-message notice inline notice-warning notice-alt"><p><strong>Geen updates:</strong> deze site heeft geen <code>HETLABO_GITHUB_TOKEN</code> in <code>wp-config.php</code>, dus nieuwe versies verschijnen niet bij Dashboard › Updates. Zie de README van de plugin.</p></div></td></tr>';
 } );
 
+require_once HLWR_PATH . 'includes/instellingen.php';
 require_once HLWR_PATH . 'includes/reacties.php';
 require_once HLWR_PATH . 'includes/editor.php';
 require_once HLWR_PATH . 'includes/opruimen.php';

@@ -1,7 +1,11 @@
 # Het Labo WP Reset
 
-Zet WordPress terug tot wat Het Labo nodig heeft. Vaste werking, geen
-instellingenpagina: activeren is genoeg. Vervangt de plugins **Disable
+Zet WordPress terug tot wat Het Labo nodig heeft. Activeren is genoeg:
+standaard staat alles uit. Onder **Instellingen › WP Reset** staat per
+onderdeel een vinkje (aangevinkt = uitgeschakeld); vink het uit om dat
+onderdeel terug aan te zetten zoals WordPress het standaard doet. Bewaard
+wordt enkel wat terug aan staat (optie `hlwr_terug_aan`), dus een onderdeel
+dat in een latere versie bijkomt, staat meteen uit. Vervangt de plugins **Disable
 Comments** en **Disable Gutenberg** en het blok *Opruimen* dat vroeger in
 `functions/thema.php` van het thema stond.
 
