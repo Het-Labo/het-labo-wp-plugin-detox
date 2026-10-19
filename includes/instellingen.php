@@ -37,6 +37,10 @@ function hlwr_onderdelen() {
 			'auto_sizes'      => array( 'Auto-sizes-CSS', 'De inline style voor afbeeldingen met sizes="auto" (WordPress 6.7 en later).' ),
 			'jquery_migrate'  => array( 'jQuery Migrate', 'Op de frontend; jQuery zelf blijft.' ),
 		),
+		'Media'            => array(
+			'grote_uploads'   => array( 'Grote uploads verkleinen', 'WordPress verkleint afbeeldingen groter dan 2560 px bij het opladen; uitgeschakeld blijft de afbeelding zoals ze is.' ),
+			'svg_blokkade'    => array( 'Blokkering van SVG-uploads', 'Uitgeschakeld mogen beheerders (manage_options) SVG\'s opladen; andere gebruikers niet, want een SVG kan JavaScript bevatten.' ),
+		),
 	);
 }
 

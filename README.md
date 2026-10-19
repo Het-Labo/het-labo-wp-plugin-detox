@@ -44,12 +44,20 @@ Safari 18-oplossing uit Classic Editor.
   shortlink, generator en de auto-sizes-CSS;
 - jQuery zonder `jquery-migrate` op de frontend.
 
+**Media** (`includes/media.php`):
+
+- grote uploads (meer dan 2560 px) niet verkleinen;
+- SVG-uploads voor beheerders (`manage_options`), met CSS zodat SVG's in de
+  mediabibliotheek zichtbaar zijn. Andere gebruikers mogen geen SVG opladen:
+  een SVG kan JavaScript bevatten.
+
 ## Overstappen op een site
 
 1. Installeer en activeer deze plugin.
 2. Deactiveer en verwijder **Disable Comments** en **Disable Gutenberg**
    (hun `uninstall.php` wist enkel hun eigen instellingen).
-3. Haal het blok *Opruimen* uit het thema, als het daar nog staat.
+3. Haal het blok *Opruimen* en het blok *Uploads* (big_image_size_threshold,
+   SVG) uit het thema, als ze daar nog staan.
 
 ## Updates
 
