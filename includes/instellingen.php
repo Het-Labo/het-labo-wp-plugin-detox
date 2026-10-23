@@ -41,6 +41,9 @@ function hlwr_onderdelen() {
 			'grote_uploads'   => array( 'Grote uploads verkleinen', 'WordPress verkleint afbeeldingen groter dan 2560 px bij het opladen; uitgeschakeld blijft de afbeelding zoals ze is.' ),
 			'svg_blokkade'    => array( 'Blokkering van SVG-uploads', 'Uitgeschakeld mogen beheerders (manage_options) SVG\'s opladen; andere gebruikers niet, want een SVG kan JavaScript bevatten.' ),
 		),
+		'XML-RPC'          => array(
+			'xmlrpc'          => array( 'XML-RPC', 'Het hele endpoint xmlrpc.php (403), geen methodes en geen X-Pingback-header. Nodig voor de WordPress-app en Jetpack.' ),
+		),
 	);
 }
 

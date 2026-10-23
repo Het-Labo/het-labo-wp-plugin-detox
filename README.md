@@ -51,6 +51,13 @@ Safari 18-oplossing uit Classic Editor.
   mediabibliotheek zichtbaar zijn. Andere gebruikers mogen geen SVG opladen:
   een SVG kan JavaScript bevatten.
 
+**XML-RPC** (`includes/xmlrpc.php`), zoals Disable XML-RPC in Admin Site Enhancements:
+
+- `xmlrpc.php` geeft een 403, er zijn geen XML-RPC-methodes en geen
+  `X-Pingback`-header;
+- de WordPress-app en Jetpack gebruiken XML-RPC: heeft een site die nodig, vink het
+  onderdeel dan uit.
+
 ## Overstappen op een site
 
 1. Installeer en activeer deze plugin.
