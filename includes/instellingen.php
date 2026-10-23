@@ -44,6 +44,9 @@ function hlwr_onderdelen() {
 		'XML-RPC'          => array(
 			'xmlrpc'          => array( 'XML-RPC', 'Het hele endpoint xmlrpc.php (403), geen methodes en geen X-Pingback-header. Nodig voor de WordPress-app en Jetpack.' ),
 		),
+		'REST API'         => array(
+			'rest_gebruikers' => array( 'Gebruikerslijst in de REST API', 'De routes /wp/v2/users enkel voor ingelogde gebruikers: een bezoeker ziet geen namen en slugs. De rest van de REST API blijft open.' ),
+		),
 	);
 }
 

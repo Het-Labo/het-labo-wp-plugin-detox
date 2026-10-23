@@ -58,6 +58,14 @@ Safari 18-oplossing uit Classic Editor.
 - de WordPress-app en Jetpack gebruiken XML-RPC: heeft een site die nodig, vink het
   onderdeel dan uit.
 
+**REST API** (`includes/rest.php`), zoals ASE's "REST API beperken", maar enkel voor de gebruikers:
+
+- `/wp/v2/users` en `/wp/v2/users/<id>` bestaan enkel voor ingelogde gebruikers; een
+  bezoeker krijgt `rest_no_route` en ziet dus geen namen of slugs (bij veel sites de
+  inlognaam van een beheerder);
+- de rest van de REST API blijft open (Contact Form 7, Rank Math, …), de blokeditor
+  werkt gewoon.
+
 ## Overstappen op een site
 
 1. Installeer en activeer deze plugin.
