@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Het Labo WP Reset
- * Description:       Zet WordPress terug tot wat Het Labo nodig heeft: reacties en pingbacks volledig uit, de klassieke editor en klassieke widgets in plaats van de blokeditor, geen overbodige styles, emoji-scripts en links in de &lt;head&gt;, grote uploads onverkleind en SVG voor beheerders. Standaard staat alles uit; per onderdeel terug aan te zetten via Instellingen › WP Reset.
- * Version:           1.2.0
+ * Description:       Zet WordPress terug tot wat Het Labo nodig heeft: reacties en pingbacks volledig uit, de klassieke editor en klassieke widgets in plaats van de blokeditor, geen overbodige styles, emoji-scripts en links in de &lt;head&gt;, grote uploads onverkleind en SVG voor beheerders. Standaard staat alles uit; per onderdeel terug aan te zetten via Instellingen › Het Labo WP Reset.
+ * Version:           1.2.1
  * Author:            Nick De Jaeger, Het Labo
  * Requires at least: 6.2
  * Requires PHP:      7.4
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HLWR_VERSION', '1.2.0' );
+define( 'HLWR_VERSION', '1.2.1' );
 define( 'HLWR_PATH', plugin_dir_path( __FILE__ ) );
 
 /*

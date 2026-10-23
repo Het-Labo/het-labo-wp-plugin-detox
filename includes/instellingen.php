@@ -1,6 +1,6 @@
 <?php
 /**
- * Instellingen › WP Reset: per onderdeel een vinkje. Aangevinkt = de plugin schakelt het uit (standaard alles).
+ * Instellingen › Het Labo WP Reset: per onderdeel een vinkje. Aangevinkt = de plugin schakelt het uit (standaard alles).
  *
  * Opgeslagen wordt enkel wat terug aan staat (optie hlwr_terug_aan), zodat een onderdeel dat in een latere versie
  * bijkomt meteen aangevinkt is.
@@ -78,7 +78,7 @@ add_action( 'admin_init', function () {
 } );
 
 add_action( 'admin_menu', function () {
-	add_options_page( 'Het Labo WP Reset', 'WP Reset', 'manage_options', 'het-labo-wp-reset', 'hlwr_instellingen_pagina' );
+	add_options_page( 'Het Labo WP Reset', 'Het Labo WP Reset', 'manage_options', 'het-labo-wp-reset', 'hlwr_instellingen_pagina' );
 } );
 
 add_filter( 'plugin_action_links_' . plugin_basename( HLWR_PATH . 'het-labo-wp-reset.php' ), function ( $links ) {
@@ -87,7 +87,7 @@ add_filter( 'plugin_action_links_' . plugin_basename( HLWR_PATH . 'het-labo-wp-r
 } );
 
 /**
- * De pagina Instellingen › WP Reset.
+ * De pagina Instellingen › Het Labo WP Reset.
  *
  * @return void
  */
