@@ -118,7 +118,7 @@ add_filter( 'plugin_action_links_' . plugin_basename( HLWR_PATH . 'het-labo-wp-r
 function hlwr_instellingen_opmaak() {
 	?>
 	<style id="hlwr-opmaak">
-		.hlwr { --hlwr-accent: var(--wp-admin-theme-color, #2271b1); --hlwr-rand: #dcdcde; --hlwr-zacht: #646970; max-width: 960px; }
+		.hlwr { --hlwr-accent: var(--wp-admin-theme-color, #2271b1); --hlwr-uit: #d63638; --hlwr-rand: #dcdcde; --hlwr-zacht: #646970; max-width: 960px; }
 		.hlwr-kop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 0 4px; }
 		.hlwr-kop h1 { padding: 0; margin: 0; }
 		.hlwr-versie { color: var(--hlwr-zacht); font-size: 13px; }
@@ -138,15 +138,17 @@ function hlwr_instellingen_opmaak() {
 		.hlwr-titel { display: block; margin: 0 0 2px; font-size: 14px; font-weight: 600; color: #1d2327; }
 		.hlwr-uitleg { margin: 0; color: #50575e; }
 		.hlwr-let { margin: 6px 0 0; padding-left: 10px; border-left: 3px solid #dba617; color: #50575e; }
-		.hlwr-stand { align-self: center; min-width: 11em; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; text-align: center; white-space: nowrap; background: #edfaef; color: #005c12; }
-		.hlwr-rij.is-aan .hlwr-stand { background: #fcf0c8; color: #6e4b00; }
+		/* De stand staat enkel in beeld bij een onderdeel dat terug aan staat; bij een uitgeschakeld onderdeel zegt de rode
+		   schakelaar het al (sinds 1.5.1). Voor schermlezers blijft de tekst er altijd. */
+		.hlwr-stand { align-self: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; text-align: center; white-space: nowrap; background: #fcf0c8; color: #6e4b00; }
+		.hlwr-rij:not(.is-aan) .hlwr-stand { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 		.hlwr-schakel { position: relative; align-self: center; display: inline-flex; flex: none; width: 40px; height: 22px; cursor: pointer; }
 		.hlwr-schakel input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 		.hlwr-spoor { width: 100%; height: 100%; border-radius: 999px; background: #8c8f94; transition: background-color .15s; }
 		.hlwr-spoor::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .15s; }
-		.hlwr-schakel input:checked + .hlwr-spoor { background: var(--hlwr-accent); }
+		.hlwr-schakel input:checked + .hlwr-spoor { background: var(--hlwr-uit); }
 		.hlwr-schakel input:checked + .hlwr-spoor::after { transform: translateX(18px); }
-		.hlwr-schakel input:focus-visible + .hlwr-spoor { outline: 2px solid var(--hlwr-accent); outline-offset: 2px; }
+		.hlwr-schakel input:focus-visible + .hlwr-spoor { outline: 2px solid #1d2327; outline-offset: 2px; }
 		.hlwr-balk { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 18px; margin: 0 0 20px; background: #fff; border: 1px solid var(--hlwr-rand); border-radius: 4px; box-shadow: 0 -2px 8px rgba(0, 0, 0, .06); }
 		.hlwr-balk .hlwr-gewijzigd { color: #6e4b00; font-weight: 600; }
 		.hlwr-balk .hlwr-gewijzigd[hidden] { display: none; }
@@ -155,7 +157,7 @@ function hlwr_instellingen_opmaak() {
 		@media (max-width: 782px) {
 			.hlwr-rij { grid-template-columns: minmax(0, 1fr) auto; }
 			.hlwr-tekst { grid-column: 1 / -1; }
-			.hlwr-stand { justify-self: start; min-width: 0; }
+			.hlwr-stand { justify-self: start; }
 			.hlwr-schakel { width: 48px; height: 26px; justify-self: end; }
 			.hlwr-spoor::after { width: 20px; height: 20px; }
 			.hlwr-schakel input:checked + .hlwr-spoor::after { transform: translateX(22px); }
@@ -243,7 +245,7 @@ function hlwr_instellingen_pagina() {
 			<span class="hlwr-versie">versie <?php echo esc_html( HLWR_VERSION ); ?></span>
 		</div>
 		<hr class="wp-header-end"><?php // hierna zet wp-admin de meldingen; anders belanden ze midden in de kop ?>
-		<p class="hlwr-intro">Deze plugin schakelt onderdelen van WordPress uit die een site van Het Labo niet nodig heeft. Staat de schakelaar aan, dan is het onderdeel <strong>uitgeschakeld</strong>. Zet de schakelaar uit om het onderdeel terug te laten werken zoals WordPress het standaard doet.</p>
+		<p class="hlwr-intro">Deze plugin schakelt onderdelen van WordPress uit die een site van Het Labo niet nodig heeft. Een rode schakelaar betekent dat het onderdeel <strong>uitgeschakeld</strong> is. Zet de schakelaar uit (grijs) om het onderdeel terug te laten werken zoals WordPress het standaard doet.</p>
 		<?php settings_errors(); // buiten Instellingen toont WordPress "Instellingen opgeslagen" niet vanzelf ?>
 
 		<form method="post" action="options.php">

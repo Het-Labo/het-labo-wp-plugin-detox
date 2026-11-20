@@ -77,8 +77,9 @@ afgesloten gebruikerslijst in de REST API:
 
 ## Het scherm (sinds 1.5.0)
 
-Eén kaart per groep, met per onderdeel een schakelaar en een label dat zegt wat
-er nu geldt: *Uitgeschakeld* (groen) of *Staat aan (WordPress)* (geel). Bovenaan
+Eén kaart per groep, met per onderdeel een schakelaar: rood = uitgeschakeld,
+grijs = terug aan, met dan het gele label *Staat aan (WordPress)* erbij (sinds
+1.5.1; het groene label *Uitgeschakeld* is weg). Bovenaan
 en per groep staat hoeveel onderdelen uitgeschakeld zijn, met knoppen om alles
 in één keer uit of terug aan te zetten. De bewaarbalk blijft onderaan in beeld
 en meldt hoeveel wijzigingen nog niet bewaard zijn. Drie onderdelen dragen een
