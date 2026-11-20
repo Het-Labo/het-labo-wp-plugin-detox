@@ -1,8 +1,8 @@
 <?php
 /**
  * XML-RPC volledig uit (zoals Disable XML-RPC in Admin Site Enhancements): xmlrpc.php geeft een 403, geen methodes,
- * geen X-Pingback-header. De WordPress-app en Jetpack gebruiken XML-RPC; heeft de site die nodig, vink het onderdeel
- * dan uit onder Instellingen › Het Labo WP Reset.
+ * geen X-Pingback-header. De WordPress-app en Jetpack gebruiken XML-RPC; heeft de site die nodig, zet het onderdeel
+ * dan terug aan in het menu Het Labo WP Reset.
  *
  * (Het onderdeel "Reacties via XML-RPC en REST API" haalt enkel de reactie- en pingbackmethodes weg; dit onderdeel
  * zet het hele endpoint uit.)

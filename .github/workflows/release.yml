@@ -14,6 +14,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Een release gaat binnen het uur naar elke site: enkel voor een commit die op main staat.
+      - name: Enkel vanaf main
+        run: |
+          git fetch -q origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "De tag $GITHUB_REF_NAME staat niet op main: geen release."; exit 1; }
+
+      # De kop zegt "Requires PHP: 7.4": syntaxis van 8.0 of later zou op zo'n site een fatale fout geven.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          coverage: none
+
+      - name: PHP-syntaxis nakijken (PHP 7.4)
+        run: |
+          fouten=0
+          while IFS= read -r f; do php -l "$f" > /dev/null || fouten=1; done < <(find . -name '*.php' -not -path './vendor/*' -not -path './.git/*')
+          [ "$fouten" = 0 ] || { echo "Syntaxisfout in een PHP-bestand."; exit 1; }
 
       - name: Versie nakijken
         run: |

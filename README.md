@@ -1,8 +1,9 @@
 # Het Labo WP Reset
 
 Zet WordPress terug tot wat Het Labo nodig heeft. Activeren is genoeg:
-standaard staat alles uit. Onder **Instellingen › Het Labo WP Reset** staat per
-onderdeel een vinkje (aangevinkt = uitgeschakeld); vink het uit om dat
+standaard staat alles uit. Onder **Het Labo WP Reset** in het hoofdmenu van
+wp-admin (sinds 1.5.0; vroeger onder Instellingen, het oude adres stuurt door)
+staat per onderdeel een schakelaar (aan = uitgeschakeld); zet hem uit om dat
 onderdeel terug aan te zetten zoals WordPress het standaard doet. Bewaard
 wordt enkel wat terug aan staat (optie `hlwr_terug_aan`), dus een onderdeel
 dat in een latere versie bijkomt, staat meteen uit. Vervangt de plugins **Disable
@@ -55,8 +56,8 @@ Safari 18-oplossing uit Classic Editor.
 
 - `xmlrpc.php` geeft een 403, er zijn geen XML-RPC-methodes en geen
   `X-Pingback`-header;
-- de WordPress-app en Jetpack gebruiken XML-RPC: heeft een site die nodig, vink het
-  onderdeel dan uit.
+- de WordPress-app en Jetpack gebruiken XML-RPC: heeft een site die nodig, zet het
+  onderdeel dan terug aan.
 
 **REST API** (`includes/rest.php`), zoals ASE's "REST API beperken", maar enkel voor de gebruikers:
 
@@ -65,6 +66,30 @@ Safari 18-oplossing uit Classic Editor.
   inlognaam van een beheerder);
 - de rest van de REST API blijft open (Contact Form 7, Rank Math, …), de blokeditor
   werkt gewoon.
+
+**Gebruikersnamen** (`includes/gebruikers.php`, sinds 1.5.0), de aanvulling op de
+afgesloten gebruikerslijst in de REST API:
+
+- `/?author=1` geeft een bezoeker een 404 in plaats van de doorverwijzing naar
+  `/author/<gebruikersnaam>/`;
+- de sitemap van WordPress (`/wp-sitemap.xml`) somt geen gebruikers meer op;
+- de auteurspagina's zelf blijven werken.
+
+## Het scherm (sinds 1.5.0)
+
+Eén kaart per groep, met per onderdeel een schakelaar en een label dat zegt wat
+er nu geldt: *Uitgeschakeld* (groen) of *Staat aan (WordPress)* (geel). Bovenaan
+en per groep staat hoeveel onderdelen uitgeschakeld zijn, met knoppen om alles
+in één keer uit of terug aan te zetten. De bewaarbalk blijft onderaan in beeld
+en meldt hoeveel wijzigingen nog niet bewaard zijn. Drie onderdelen dragen een
+waarschuwing: XML-RPC (de WordPress-app en Jetpack), SVG-uploads (worden niet
+opgeschoond) en de styles van blokken (ook die van WooCommerce-blokken vallen
+weg). Het scherm werkt ook zonder JavaScript en met het toetsenbord; de code
+staat in `includes/instellingen.php`.
+
+Plugin Update Checker laadt sinds 1.5.0 enkel nog in wp-admin, WP-Cron en
+WP-CLI, en enkel met een token. Bij het verwijderen van de plugin ruimt
+`uninstall.php` de eigen instelling op.
 
 ## Overstappen op een site
 
@@ -87,5 +112,6 @@ define( 'HETLABO_GITHUB_TOKEN', '…' );
 
 Een release maken: versie verhogen in de kop en in `HLWR_VERSION`
 (`het-labo-wp-reset.php`), committen, dan `git tag -a vX.Y.Z -m vX.Y.Z` en
-`git push --follow-tags`. De GitHub Action controleert de versie, bouwt
+`git push --follow-tags`. De GitHub Action kijkt na of de tag op `main` staat, controleert de syntaxis op
+PHP 7.4 en de versie, bouwt
 `het-labo-wp-reset.zip` en publiceert de release.
