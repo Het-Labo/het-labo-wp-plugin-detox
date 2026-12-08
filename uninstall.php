@@ -9,5 +9,6 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 delete_option( 'hlwr_terug_aan' );
+delete_option( 'hlwr_bewust_uit' );
 delete_site_option( 'external_updates-het-labo-wp-reset' );
 wp_clear_scheduled_hook( 'puc_cron_check_updates-het-labo-wp-reset' );

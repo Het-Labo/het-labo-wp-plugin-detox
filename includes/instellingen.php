@@ -1,10 +1,13 @@
 <?php
 /**
- * Het scherm Het Labo WP Reset (eigen item in het hoofdmenu sinds 1.5.0, vroeger onder Instellingen): per onderdeel
+ * Het scherm Instellingen › WP Detox (sinds 1.6.0; tot dan heette de plugin Het Labo WP Reset en stond het scherm van 1.5.0
+ * tot 1.6.0 in het hoofdmenu). De slug, de map, de repo en de optie hlwr_terug_aan bleven gelijk. Per onderdeel
  * een schakelaar. Aan = de plugin schakelt het onderdeel uit (standaard alles).
  *
  * Opgeslagen wordt enkel wat terug aan staat (optie hlwr_terug_aan), zodat een onderdeel dat in een latere versie
  * bijkomt meteen aangevinkt is.
+ * Uitzondering: de onderdelen in HLWR_STANDAARD_AAN (de feeds) blijven aan tot iemand ze bewust uitschakelt; die
+ * keuze staat in de optie hlwr_bewust_uit.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -50,8 +53,37 @@ function hlwr_onderdelen() {
 			'rest_gebruikers'  => array( 'Gebruikerslijst in de REST API', 'De routes /wp/v2/users enkel voor ingelogde gebruikers: een bezoeker ziet geen namen en slugs. De rest van de REST API blijft open.' ),
 			'auteur_opsomming' => array( 'Auteurs op nummer en in de sitemap', 'Een bezoeker die /?author=1 opvraagt, krijgt een 404 in plaats van de doorverwijzing naar de gebruikersnaam, en de sitemap van WordPress somt geen gebruikers meer op. De auteurspagina\'s zelf blijven werken.' ),
 		),
+		'Beveiliging'      => array(
+			'bestanden_bewerken' => array( 'Bestanden bewerken in wp-admin', 'De thema- en plugin-editor, met hetzelfde effect als DISALLOW_FILE_EDIT in wp-config.php: wie in wp-admin binnenraakt, kan geen PHP schrijven. Plugins installeren en bijwerken blijft werken.' ),
+			'app_wachtwoorden'   => array( 'Applicatiewachtwoorden', 'Inloggen via de REST API en XML-RPC met een apart wachtwoord, buiten de gewone login en tweestapsverificatie om. Bestaande applicatiewachtwoorden werken dan niet meer.', 'Een koppeling die met een applicatiewachtwoord werkt (bijvoorbeeld een externe tool die berichten plaatst), stopt: zet dit onderdeel dan terug aan.' ),
+			'login_fouten'       => array( 'Verraderlijke foutmeldingen bij inloggen', 'Eén algemene melding in plaats van "onbekende gebruikersnaam" of "onjuist wachtwoord voor gebruiker X", waaraan een aanvaller ziet welke namen bestaan.' ),
+		),
+		'Snelheid'         => array(
+			'heartbeat'       => array( 'Heartbeat op volle snelheid', 'Niet meer op de voorkant voor bezoekers, en in wp-admin om de 60 seconden in plaats van om de 15: minder verzoeken naar admin-ajax.php. Automatisch opslaan en de melding dat iemand anders een bericht bewerkt, blijven werken.' ),
+			'gravatar'        => array( 'Gravatar', 'Geen avatars van gravatar.com, ook niet in de adminbalk: sneller, en geen hash van het e-mailadres naar een derde partij (AVG).' ),
+			'extra_formaten'  => array( 'Extra afbeeldingsformaten', 'Bij een upload niet ook nog 768 px, 1536 px en 2048 px breed aanmaken. Thumbnail, medium, large en het origineel blijven.', 'Gebruikt het thema één van die formaten zelf (bijvoorbeeld medium_large of 1536x1536), dan valt het terug op een ander formaat: zet dit onderdeel dan terug aan. Bestaande afbeeldingen veranderen niet.' ),
+			'pdf_voorbeelden' => array( 'Voorbeeldbeelden van PDF\'s', 'Bij een PDF-upload geen afbeeldingen van de eerste pagina aanmaken.' ),
+			'revisies'        => array( 'Onbeperkt revisies', 'Hoogstens 5 revisies per bericht of pagina; een lagere waarde uit wp-config.php blijft gelden.', 'Bij de volgende keer opslaan wist WordPress de oudere revisies van dat bericht, ook die van voor deze instelling.' ),
+			'eigen_embeds'    => array( 'De eigen pagina\'s insluiten', 'Andere sites kunnen pagina\'s van deze site niet als kaartje insluiten (/embed/ geeft een 404, geen oEmbed-endpoint voor de eigen site). YouTube, Vimeo en andere embeds in de eigen pagina\'s blijven werken.' ),
+		),
+		'Admin opruimen'   => array(
+			'dashboard_nieuws' => array( 'WordPress-evenementen en nieuws', 'Het blok op het dashboard dat nieuws en evenementen van wordpress.org ophaalt: rustiger dashboard, en geen verzoek naar wordpress.org bij elk bezoek.' ),
+			'welkomstpaneel'   => array( 'Welkomstpaneel', 'Het grote blok "Welkom bij WordPress" bovenaan het dashboard.' ),
+			'beheerder_check'  => array( 'Controle van het beheerdersadres', 'Het scherm dat om de zes maanden na het inloggen vraagt of het e-mailadres van de beheerder nog klopt.' ),
+			'update_mails'     => array( 'Mails over geslaagde automatische updates', 'Geen mail meer na elke geslaagde automatische update van WordPress, een plugin of een thema. Mails over een mislukte update blijven komen.' ),
+		),
+		'SEO'              => array(
+			'bijlagepaginas' => array( 'Bijlagepagina\'s', 'Elke upload krijgt in WordPress een eigen, lege pagina die Google kan indexeren. Uitgeschakeld stuurt zo\'n pagina door naar het bestand zelf (301), zoals WordPress dat sinds 6.4 voor nieuwe sites doet.' ),
+			'feeds'          => array( 'RSS-feeds', 'De feeds van de site, de berichten, categorieën, tags en auteurs sturen door naar de gewone pagina (301), en de links in de &lt;head&gt; verdwijnen. Staat standaard aan: schakel enkel uit als niemand de feeds gebruikt.', 'Een nieuwsbrief die automatisch nieuwe berichten uit de feed haalt (Mailchimp, MailerLite …), een podcast of een koppeling met een andere site stopt.' ),
+		),
 	);
 }
+
+/**
+ * Onderdelen die standaard aan blijven (sinds 1.6.0): de plugin schakelt ze enkel uit als iemand dat op het scherm
+ * bewust doet. Die keuze staat in de optie hlwr_bewust_uit, los van hlwr_terug_aan.
+ */
+const HLWR_STANDAARD_AAN = array( 'feeds' );
 
 /**
  * Staat dit onderdeel uit (aangevinkt)? Alles wat niet bewust terug aangezet is, staat uit.
@@ -60,11 +92,29 @@ function hlwr_onderdelen() {
  * @return bool
  */
 function hlwr_uit( $sleutel ) {
-	static $terug_aan = null;
+	static $terug_aan = null, $bewust_uit = null;
+	if ( in_array( $sleutel, HLWR_STANDAARD_AAN, true ) ) {
+		if ( $bewust_uit === null ) {
+			$bewust_uit = (array) get_option( 'hlwr_bewust_uit', array() );
+		}
+		return in_array( $sleutel, $bewust_uit, true );
+	}
 	if ( $terug_aan === null ) {
 		$terug_aan = (array) get_option( 'hlwr_terug_aan', array() );
 	}
 	return ! in_array( $sleutel, $terug_aan, true );
+}
+
+/**
+ * De aangevinkte onderdelen uit het formulier, of null als de opslag niet van het scherm komt (wp-cli, code).
+ *
+ * @return string[]|null
+ */
+function hlwr_formulier_uit() {
+	if ( ! isset( $_POST['option_page'] ) || $_POST['option_page'] !== 'hlwr' ) {
+		return null;
+	}
+	return isset( $_POST['hlwr_uit'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['hlwr_uit'] ) ) : array();
 }
 
 add_action( 'admin_init', function () {
@@ -77,35 +127,45 @@ add_action( 'admin_init', function () {
 			foreach ( hlwr_onderdelen() as $onderdelen ) {
 				$alle = array_merge( $alle, array_keys( $onderdelen ) );
 			}
-			if ( isset( $_POST['option_page'] ) && $_POST['option_page'] === 'hlwr' ) {
-				$uit = isset( $_POST['hlwr_uit'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['hlwr_uit'] ) ) : array();
+			$alle = array_diff( $alle, HLWR_STANDAARD_AAN );
+			$uit  = hlwr_formulier_uit();
+			if ( $uit !== null ) {
 				return array_values( array_diff( $alle, $uit ) );
 			}
 			return array_values( array_intersect( (array) $waarde, $alle ) );
+		},
+	) );
+	// De onderdelen die standaard aan staan: hier wordt bewaard wat bewust uitgeschakeld is.
+	register_setting( 'hlwr', 'hlwr_bewust_uit', array(
+		'type'              => 'array',
+		'default'           => array(),
+		'sanitize_callback' => function ( $waarde ) {
+			$uit = hlwr_formulier_uit();
+			return array_values( array_intersect( HLWR_STANDAARD_AAN, $uit !== null ? $uit : (array) $waarde ) );
 		},
 	) );
 } );
 
 const HLWR_PAGINA = 'het-labo-wp-reset';
 
-// Een eigen item in het hoofdmenu (sinds 1.5.0), net onder Het Labo Tracking (81).
+// Onder Instellingen (sinds 1.6.0; van 1.5.0 tot 1.6.0 een eigen item in het hoofdmenu).
 add_action( 'admin_menu', function () {
-	$haak = add_menu_page( 'Het Labo WP Reset', 'Het Labo WP Reset', 'manage_options', HLWR_PAGINA, 'hlwr_instellingen_pagina', 'dashicons-image-rotate', 82 );
+	$haak = add_options_page( 'WP Detox', 'WP Detox', 'manage_options', HLWR_PAGINA, 'hlwr_instellingen_pagina' );
 	add_action( 'admin_print_styles-' . $haak, 'hlwr_instellingen_opmaak' );
 	add_action( 'admin_print_footer_scripts-' . $haak, 'hlwr_instellingen_script' );
 } );
 
-// Tot 1.5.0 stond het scherm onder Instellingen: bladwijzers en oude links sturen door.
+// Van 1.5.0 tot 1.6.0 stond het scherm in het hoofdmenu (admin.php?page=…): bladwijzers en oude links sturen door.
 add_action( 'admin_init', function () {
 	global $pagenow;
-	if ( 'options-general.php' === $pagenow && isset( $_GET['page'] ) && HLWR_PAGINA === $_GET['page'] ) {
-		wp_safe_redirect( admin_url( 'admin.php?page=' . HLWR_PAGINA ) );
+	if ( 'admin.php' === $pagenow && isset( $_GET['page'] ) && HLWR_PAGINA === $_GET['page'] ) {
+		wp_safe_redirect( admin_url( 'options-general.php?page=' . HLWR_PAGINA ) );
 		exit;
 	}
 } );
 
 add_filter( 'plugin_action_links_' . plugin_basename( HLWR_PATH . 'het-labo-wp-reset.php' ), function ( $links ) {
-	array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=' . HLWR_PAGINA ) ) . '">Instellingen</a>' );
+	array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php?page=' . HLWR_PAGINA ) ) . '">Instellingen</a>' );
 	return $links;
 } );
 
@@ -123,15 +183,9 @@ function hlwr_instellingen_opmaak() {
 		.hlwr-kop h1 { padding: 0; margin: 0; }
 		.hlwr-versie { color: var(--hlwr-zacht); font-size: 13px; }
 		.hlwr-intro { max-width: 720px; margin: 4px 0 16px; color: #3c434a; font-size: 14px; }
-		.hlwr-samenvatting { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 14px 18px; margin: 0 0 20px; background: #fff; border: 1px solid var(--hlwr-rand); border-left: 4px solid var(--hlwr-accent); border-radius: 4px; }
-		.hlwr-samenvatting strong { font-size: 15px; }
-		.hlwr-samenvatting .hlwr-acties { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 		.hlwr-groep { margin: 0 0 20px; background: #fff; border: 1px solid var(--hlwr-rand); border-radius: 4px; }
 		.hlwr-groepkop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 18px; border-bottom: 1px solid var(--hlwr-rand); background: #f6f7f7; border-radius: 4px 4px 0 0; }
 		.hlwr-groepkop h2 { margin: 0; padding: 0; font-size: 14px; }
-		.hlwr-groepstand { color: var(--hlwr-zacht); font-size: 12px; }
-		.hlwr-groepkop .hlwr-acties { margin-left: auto; display: flex; gap: 12px; }
-		.hlwr-groepkop .button-link { font-size: 12px; }
 		.hlwr-rij { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; gap: 6px 18px; padding: 14px 18px; border-top: 1px solid #f0f0f1; }
 		.hlwr-rij:first-of-type { border-top: 0; }
 		.hlwr-rij.is-aan { background: #fcf9e8; }
@@ -149,9 +203,7 @@ function hlwr_instellingen_opmaak() {
 		.hlwr-schakel input:checked + .hlwr-spoor { background: var(--hlwr-uit); }
 		.hlwr-schakel input:checked + .hlwr-spoor::after { transform: translateX(18px); }
 		.hlwr-schakel input:focus-visible + .hlwr-spoor { outline: 2px solid #1d2327; outline-offset: 2px; }
-		.hlwr-balk { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 18px; margin: 0 0 20px; background: #fff; border: 1px solid var(--hlwr-rand); border-radius: 4px; box-shadow: 0 -2px 8px rgba(0, 0, 0, .06); }
-		.hlwr-balk .hlwr-gewijzigd { color: #6e4b00; font-weight: 600; }
-		.hlwr-balk .hlwr-gewijzigd[hidden] { display: none; }
+		.hlwr .submit { margin: 0 0 12px; padding: 0; }
 		.hlwr-voet { color: var(--hlwr-zacht); font-size: 12px; }
 		@media (prefers-reduced-motion: reduce) { .hlwr-spoor, .hlwr-spoor::after { transition: none; } }
 		@media (max-width: 782px) {
@@ -161,16 +213,15 @@ function hlwr_instellingen_opmaak() {
 			.hlwr-schakel { width: 48px; height: 26px; justify-self: end; }
 			.hlwr-spoor::after { width: 20px; height: 20px; }
 			.hlwr-schakel input:checked + .hlwr-spoor::after { transform: translateX(22px); }
-			.hlwr-samenvatting .hlwr-acties, .hlwr-groepkop .hlwr-acties { margin-left: 0; }
 		}
 	</style>
 	<?php
 }
 
 /**
- * Het script van het scherm: de stand per onderdeel en de tellers volgen de schakelaars meteen, "alles" per groep of
- * voor het hele scherm, en een waarschuwing bij wegklikken met onbewaarde wijzigingen. Zonder script werkt het
- * formulier ook: de schakelaars zijn gewone selectievakjes.
+ * Het script van het scherm: de stand per onderdeel volgt de schakelaar meteen, en wie wegklikt met wijzigingen die
+ * nog niet opgeslagen zijn, krijgt de gewone waarschuwing van de browser. Zonder script werkt het formulier ook: de
+ * schakelaars zijn gewone selectievakjes.
  *
  * @return void
  */
@@ -182,101 +233,49 @@ function hlwr_instellingen_script() {
 		if ( ! formulier ) { return; }
 		var vakken = Array.prototype.slice.call( formulier.querySelectorAll( 'input[name="hlwr_uit[]"]' ) );
 		var begin = vakken.map( function ( v ) { return v.checked; } );
-		var gewijzigd = formulier.querySelector( '.hlwr-gewijzigd' );
-		var bewaard = false;
+		var opgeslagen = false;
 
-		function werkBij() {
-			vakken.forEach( function ( vak ) {
-				var rij = vak.closest( '.hlwr-rij' );
-				rij.classList.toggle( 'is-aan', ! vak.checked );
-				rij.querySelector( '.hlwr-stand' ).textContent = vak.checked ? 'Uitgeschakeld' : 'Staat aan (WordPress)';
-			} );
-			Array.prototype.forEach.call( formulier.querySelectorAll( '.hlwr-groep' ), function ( groep ) {
-				var eigen = groep.querySelectorAll( 'input[name="hlwr_uit[]"]' );
-				var uit = groep.querySelectorAll( 'input[name="hlwr_uit[]"]:checked' ).length;
-				groep.querySelector( '.hlwr-groepstand' ).textContent = uit + ' van ' + eigen.length + ' uitgeschakeld';
-			} );
-			var totaal = vakken.filter( function ( v ) { return v.checked; } ).length;
-			document.querySelector( '.hlwr-totaal' ).textContent = totaal + ' van ' + vakken.length + ' onderdelen uitgeschakeld';
-			var anders = vakken.filter( function ( v, i ) { return v.checked !== begin[ i ]; } ).length;
-			gewijzigd.hidden = anders === 0;
-			gewijzigd.textContent = anders === 1 ? '1 wijziging nog niet bewaard' : anders + ' wijzigingen nog niet bewaard';
-		}
-
-		formulier.addEventListener( 'change', werkBij );
-		formulier.addEventListener( 'click', function ( e ) {
-			var knop = e.target.closest( '[data-hlwr-alles]' );
-			if ( ! knop ) { return; }
-			var bereik = knop.closest( '.hlwr-groep' ) || formulier;
-			Array.prototype.forEach.call( bereik.querySelectorAll( 'input[name="hlwr_uit[]"]' ), function ( vak ) {
-				vak.checked = knop.getAttribute( 'data-hlwr-alles' ) === 'uit';
-			} );
-			werkBij();
+		formulier.addEventListener( 'change', function ( e ) {
+			var vak = e.target;
+			if ( vak.name !== 'hlwr_uit[]' ) { return; }
+			var rij = vak.closest( '.hlwr-rij' );
+			rij.classList.toggle( 'is-aan', ! vak.checked );
+			rij.querySelector( '.hlwr-stand' ).textContent = vak.checked ? 'Uitgeschakeld' : 'Staat aan (WordPress)';
 		} );
-		formulier.addEventListener( 'submit', function () { bewaard = true; } );
+		formulier.addEventListener( 'submit', function () { opgeslagen = true; } );
 		window.addEventListener( 'beforeunload', function ( e ) {
-			if ( ! bewaard && ! gewijzigd.hidden ) { e.preventDefault(); e.returnValue = ''; }
+			var gewijzigd = vakken.some( function ( v, i ) { return v.checked !== begin[ i ]; } );
+			if ( ! opgeslagen && gewijzigd ) { e.preventDefault(); e.returnValue = ''; }
 		} );
-		werkBij();
 	} )();
 	</script>
 	<?php
 }
 
 /**
- * Het scherm Het Labo WP Reset.
+ * Het scherm Instellingen › WP Detox.
  *
  * @return void
  */
 function hlwr_instellingen_pagina() {
 	$groepen = hlwr_onderdelen();
-	$totaal  = 0;
-	$uit     = 0;
-	foreach ( $groepen as $onderdelen ) {
-		foreach ( array_keys( $onderdelen ) as $sleutel ) {
-			$totaal++;
-			$uit += hlwr_uit( $sleutel ) ? 1 : 0;
-		}
-	}
 	?>
 	<div class="wrap hlwr">
 		<div class="hlwr-kop">
-			<h1>Het Labo WP Reset</h1>
+			<h1>WP Detox</h1>
 			<span class="hlwr-versie">versie <?php echo esc_html( HLWR_VERSION ); ?></span>
 		</div>
 		<hr class="wp-header-end"><?php // hierna zet wp-admin de meldingen; anders belanden ze midden in de kop ?>
 		<p class="hlwr-intro">Deze plugin schakelt onderdelen van WordPress uit die een site van Het Labo niet nodig heeft. Een rode schakelaar betekent dat het onderdeel <strong>uitgeschakeld</strong> is. Zet de schakelaar uit (grijs) om het onderdeel terug te laten werken zoals WordPress het standaard doet.</p>
-		<?php settings_errors(); // buiten Instellingen toont WordPress "Instellingen opgeslagen" niet vanzelf ?>
 
 		<form method="post" action="options.php">
 			<?php settings_fields( 'hlwr' ); ?>
 
-			<div class="hlwr-samenvatting">
-				<strong class="hlwr-totaal" aria-live="polite"><?php echo esc_html( $uit . ' van ' . $totaal . ' onderdelen uitgeschakeld' ); ?></strong>
-				<span class="hlwr-acties">
-					<button type="button" class="button" data-hlwr-alles="uit">Alles uitschakelen</button>
-					<button type="button" class="button" data-hlwr-alles="aan">Alles terug aanzetten</button>
-				</span>
-			</div>
-
 			<?php foreach ( $groepen as $groep => $onderdelen ) : ?>
-				<?php
-				$groep_uit = 0;
-				foreach ( array_keys( $onderdelen ) as $sleutel ) {
-					$groep_uit += hlwr_uit( $sleutel ) ? 1 : 0;
-				}
-				$groep_id = 'hlwr-groep-' . sanitize_title( $groep );
-				?>
+				<?php $groep_id = 'hlwr-groep-' . sanitize_title( $groep ); ?>
 				<section class="hlwr-groep" aria-labelledby="<?php echo esc_attr( $groep_id ); ?>">
 					<div class="hlwr-groepkop">
 						<h2 id="<?php echo esc_attr( $groep_id ); ?>"><?php echo esc_html( $groep ); ?></h2>
-						<span class="hlwr-groepstand"><?php echo esc_html( $groep_uit . ' van ' . count( $onderdelen ) . ' uitgeschakeld' ); ?></span>
-						<?php if ( count( $onderdelen ) > 1 ) : ?>
-							<span class="hlwr-acties">
-								<button type="button" class="button-link" data-hlwr-alles="uit">Alles uit</button>
-								<button type="button" class="button-link" data-hlwr-alles="aan">Alles aan</button>
-							</span>
-						<?php endif; ?>
 					</div>
 					<?php foreach ( $onderdelen as $sleutel => $onderdeel ) : ?>
 						<?php
@@ -301,10 +300,7 @@ function hlwr_instellingen_pagina() {
 				</section>
 			<?php endforeach; ?>
 
-			<div class="hlwr-balk">
-				<?php submit_button( 'Wijzigingen bewaren', 'primary', 'submit', false ); ?>
-				<span class="hlwr-gewijzigd" role="status" hidden></span>
-			</div>
+			<?php submit_button( 'Wijzigingen opslaan' ); ?>
 		</form>
 		<p class="hlwr-voet">De plugin wist niets: bestaande reacties blijven in de database, en een onderdeel dat je terug aanzet, werkt meteen weer zoals voorheen.</p>
 	</div>

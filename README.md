@@ -1,12 +1,15 @@
-# Het Labo WP Reset
+# WP Detox
+
+Van Het Labo. Tot 1.6.0 heette de plugin **Het Labo WP Reset**; de map, de bestandsnaam, de repo
+(`het-labo-wp-reset`) en de optie `hlwr_terug_aan` bleven gelijk, zodat bestaande sites gewoon updates krijgen.
 
 Zet WordPress terug tot wat Het Labo nodig heeft. Activeren is genoeg:
-standaard staat alles uit. Onder **Het Labo WP Reset** in het hoofdmenu van
-wp-admin (sinds 1.5.0; vroeger onder Instellingen, het oude adres stuurt door)
-staat per onderdeel een schakelaar (aan = uitgeschakeld); zet hem uit om dat
+standaard staat alles uit. Bij **Instellingen › WP Detox** (sinds 1.6.0; van 1.5.0
+tot 1.6.0 een eigen item in het hoofdmenu, dat oude adres stuurt door) staat per onderdeel een schakelaar (aan = uitgeschakeld); zet hem uit om dat
 onderdeel terug aan te zetten zoals WordPress het standaard doet. Bewaard
 wordt enkel wat terug aan staat (optie `hlwr_terug_aan`), dus een onderdeel
-dat in een latere versie bijkomt, staat meteen uit. Vervangt de plugins **Disable
+dat in een latere versie bijkomt, staat meteen uit. Uitzondering: de RSS-feeds
+blijven standaard aan; wie ze uitschakelt, wordt bewaard in `hlwr_bewust_uit`. Vervangt de plugins **Disable
 Comments** en **Disable Gutenberg** en het blok *Opruimen* dat vroeger in
 `functions/thema.php` van het thema stond.
 
@@ -75,17 +78,56 @@ afgesloten gebruikerslijst in de REST API:
 - de sitemap van WordPress (`/wp-sitemap.xml`) somt geen gebruikers meer op;
 - de auteurspagina's zelf blijven werken.
 
-## Het scherm (sinds 1.5.0)
+**Beveiliging** (`includes/beveiliging.php`, sinds 1.6.0):
+
+- de thema- en plugin-editor in wp-admin uit, met hetzelfde effect als
+  `DISALLOW_FILE_EDIT` (via `map_meta_cap`); installeren en bijwerken blijft;
+- applicatiewachtwoorden uit (`wp_is_application_passwords_available`);
+- één algemene foutmelding bij een mislukte login in plaats van "onbekende
+  gebruikersnaam" of "onjuist wachtwoord"; `wp_login_failed` blijft afgaan, dus
+  Wordfence en Limit Login Attempts tellen gewoon mee.
+
+**Snelheid** (`includes/snelheid.php`, sinds 1.6.0):
+
+- Heartbeat niet op de voorkant voor bezoekers, in wp-admin om de 60 seconden;
+- geen Gravatar (`show_avatars` uit);
+- bij een upload geen formaten `medium_large`, `1536x1536` en `2048x2048`;
+- geen voorbeeldbeelden van PDF's;
+- hoogstens 5 revisies per bericht (oudere verdwijnen bij de volgende keer
+  opslaan);
+- de eigen pagina's niet in te sluiten door andere sites (`/embed/` 404, geen
+  `/oembed/1.0/embed`); embeds van YouTube en dergelijke blijven werken.
+
+**Admin opruimen** (`includes/admin.php`, sinds 1.6.0):
+
+- dashboardblok *WordPress-evenementen en nieuws* weg;
+- welkomstpaneel weg (zonder iets in de gebruikersgegevens te bewaren);
+- geen controle van het beheerdersadres om de zes maanden
+  (`admin_email_check_interval`);
+- geen mail na een geslaagde automatische update van WordPress, plugins of
+  thema's; mislukte of kritieke updates mailen nog wel.
+
+**SEO** (`includes/seo.php`, sinds 1.6.0):
+
+- bijlagepagina's sturen door naar het bestand (301), via
+  `wp_attachment_pages_enabled` en een eigen doorverwijzing;
+- RSS-feeds (staat **standaard aan**): uitgeschakeld stuurt elke feed met een
+  301 door naar de gewone pagina en verdwijnen de feedlinks uit de head. Laat
+  aan als een nieuwsbrief, podcast of andere site de feed gebruikt.
+
+Zoals elk nieuw onderdeel staan ze na de update meteen uitgeschakeld, ook op
+bestaande sites; enkel de feeds blijven aan.
+
+## Het scherm (sinds 1.5.0, onder Instellingen sinds 1.6.0)
 
 Eén kaart per groep, met per onderdeel een schakelaar: rood = uitgeschakeld,
 grijs = terug aan, met dan het gele label *Staat aan (WordPress)* erbij (sinds
-1.5.1; het groene label *Uitgeschakeld* is weg). Bovenaan
-en per groep staat hoeveel onderdelen uitgeschakeld zijn, met knoppen om alles
-in één keer uit of terug aan te zetten. De bewaarbalk blijft onderaan in beeld
-en meldt hoeveel wijzigingen nog niet bewaard zijn. Drie onderdelen dragen een
-waarschuwing: XML-RPC (de WordPress-app en Jetpack), SVG-uploads (worden niet
-opgeschoond) en de styles van blokken (ook die van WooCommerce-blokken vallen
-weg). Het scherm werkt ook zonder JavaScript en met het toetsenbord; de code
+1.5.1; het groene label *Uitgeschakeld* is weg). Onderaan staat de gewone knop
+*Wijzigingen opslaan*; wie wegklikt met wijzigingen die nog niet opgeslagen
+zijn, krijgt de waarschuwing van de browser. De tellers en de knoppen om alles
+in één keer uit of aan te zetten zijn sinds 1.6.0 weg. Onderdelen met een
+mogelijk nadeel dragen een gele waarschuwing (onder meer XML-RPC, SVG-uploads,
+de styles van blokken, applicatiewachtwoorden en de feeds). Het scherm werkt ook zonder JavaScript en met het toetsenbord; de code
 staat in `includes/instellingen.php`.
 
 Plugin Update Checker laadt sinds 1.5.0 enkel nog in wp-admin, WP-Cron en
