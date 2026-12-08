@@ -120,6 +120,14 @@ bestaande sites; enkel de feeds blijven aan.
 
 ## Het scherm (sinds 1.5.0, onder Instellingen sinds 1.6.0)
 
+Sinds 1.7.0 staan de groepen verdeeld over vier tabbladen: *Inhoud en editor*
+(Reacties, Editor, Media), *Voorkant en snelheid* (Frontend en head, Snelheid),
+*Beveiliging* (Beveiliging, XML-RPC, Gebruikersnamen) en *Beheer en SEO* (Admin
+opruimen, SEO); een groep die nergens ingedeeld is, komt in *Overige*. Alle
+tabbladen zitten in hetzelfde formulier, dus *Wijzigingen opslaan* bewaart alles,
+en na het opslaan kom je terug op hetzelfde tabblad (`?tab=`). Zonder JavaScript
+werken de tabbladen als gewone links.
+
 Eén kaart per groep, met per onderdeel een schakelaar: rood = uitgeschakeld,
 grijs = terug aan, met dan het gele label *Staat aan (WordPress)* erbij (sinds
 1.5.1; het groene label *Uitgeschakeld* is weg). Onderaan staat de gewone knop

@@ -86,6 +86,35 @@ function hlwr_onderdelen() {
 const HLWR_STANDAARD_AAN = array( 'feeds' );
 
 /**
+ * De tabbladen van het scherm (sinds 1.7.0): slug => array( titel, groepen uit hlwr_onderdelen() ). Een groep die
+ * hier niet staat, komt in een extra tabblad Overige, zodat een nieuw onderdeel nooit onzichtbaar wordt.
+ *
+ * @return array<string, array{0: string, 1: string[]}>
+ */
+function hlwr_tabbladen() {
+	$tabs  = array(
+		'inhoud'      => array( 'Inhoud en editor', array( 'Reacties', 'Editor', 'Media' ) ),
+		'voorkant'    => array( 'Voorkant en snelheid', array( 'Frontend en head', 'Snelheid' ) ),
+		'beveiliging' => array( 'Beveiliging', array( 'Beveiliging', 'XML-RPC', 'Gebruikersnamen' ) ),
+		'beheer'      => array( 'Beheer en SEO', array( 'Admin opruimen', 'SEO' ) ),
+	);
+	$groepen = array_keys( hlwr_onderdelen() );
+	$bekend  = array();
+	foreach ( $tabs as $slug => $tab ) {
+		$tabs[ $slug ][1] = array_values( array_intersect( $tab[1], $groepen ) );
+		$bekend           = array_merge( $bekend, $tab[1] );
+		if ( ! $tabs[ $slug ][1] ) {
+			unset( $tabs[ $slug ] );
+		}
+	}
+	$overig = array_values( array_diff( $groepen, $bekend ) );
+	if ( $overig ) {
+		$tabs['overig'] = array( 'Overige', $overig );
+	}
+	return $tabs;
+}
+
+/**
  * Staat dit onderdeel uit (aangevinkt)? Alles wat niet bewust terug aangezet is, staat uit.
  *
  * @param string $sleutel Sleutel uit hlwr_onderdelen().
@@ -183,6 +212,9 @@ function hlwr_instellingen_opmaak() {
 		.hlwr-kop h1 { padding: 0; margin: 0; }
 		.hlwr-versie { color: var(--hlwr-zacht); font-size: 13px; }
 		.hlwr-intro { max-width: 720px; margin: 4px 0 16px; color: #3c434a; font-size: 14px; }
+		.hlwr-tabs { margin: 0 0 20px; }
+		.hlwr-tabs .nav-tab:focus-visible { outline: 2px solid var(--hlwr-accent); outline-offset: -2px; box-shadow: none; }
+		.hlwr-paneel[hidden] { display: none; }
 		.hlwr-groep { margin: 0 0 20px; background: #fff; border: 1px solid var(--hlwr-rand); border-radius: 4px; }
 		.hlwr-groepkop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 18px; border-bottom: 1px solid var(--hlwr-rand); background: #f6f7f7; border-radius: 4px 4px 0 0; }
 		.hlwr-groepkop h2 { margin: 0; padding: 0; font-size: 14px; }
@@ -219,7 +251,7 @@ function hlwr_instellingen_opmaak() {
 }
 
 /**
- * Het script van het scherm: de stand per onderdeel volgt de schakelaar meteen, en wie wegklikt met wijzigingen die
+ * Het script van het scherm: de tabbladen, de stand per onderdeel volgt de schakelaar meteen, en wie wegklikt met wijzigingen die
  * nog niet opgeslagen zijn, krijgt de gewone waarschuwing van de browser. Zonder script werkt het formulier ook: de
  * schakelaars zijn gewone selectievakjes.
  *
@@ -234,6 +266,39 @@ function hlwr_instellingen_script() {
 		var vakken = Array.prototype.slice.call( formulier.querySelectorAll( 'input[name="hlwr_uit[]"]' ) );
 		var begin = vakken.map( function ( v ) { return v.checked; } );
 		var opgeslagen = false;
+
+		// Tabbladen: wisselen zonder herladen. Na opslaan stuurt options.php terug naar _wp_http_referer; daar zet het
+		// script het actieve tabblad in, zodat je op hetzelfde tabblad terugkomt.
+		var verwijzer = formulier.querySelector( 'input[name="_wp_http_referer"]' );
+		function toonTab( slug, inAdres ) {
+			Array.prototype.forEach.call( document.querySelectorAll( '[data-hlwr-tab]' ), function ( a ) {
+				var actief = a.getAttribute( 'data-hlwr-tab' ) === slug;
+				a.classList.toggle( 'nav-tab-active', actief );
+				if ( actief ) { a.setAttribute( 'aria-current', 'page' ); } else { a.removeAttribute( 'aria-current' ); }
+			} );
+			Array.prototype.forEach.call( formulier.querySelectorAll( '[data-hlwr-paneel]' ), function ( p ) {
+				p.hidden = p.getAttribute( 'data-hlwr-paneel' ) !== slug;
+			} );
+			if ( verwijzer ) {
+				var v = new URL( verwijzer.value, window.location.href );
+				v.searchParams.set( 'tab', slug );
+				v.searchParams.delete( 'settings-updated' );
+				verwijzer.value = v.pathname + v.search;
+			}
+			if ( inAdres && window.history.replaceState ) {
+				var u = new URL( window.location.href );
+				u.searchParams.set( 'tab', slug );
+				window.history.replaceState( null, '', u.toString() );
+			}
+		}
+		document.addEventListener( 'click', function ( e ) {
+			var a = e.target.closest( '[data-hlwr-tab]' );
+			if ( ! a || e.ctrlKey || e.metaKey || e.shiftKey ) { return; }
+			e.preventDefault();
+			toonTab( a.getAttribute( 'data-hlwr-tab' ), true );
+		} );
+		var start = document.querySelector( '[data-hlwr-tab].nav-tab-active' );
+		if ( start ) { toonTab( start.getAttribute( 'data-hlwr-tab' ), false ); }
 
 		formulier.addEventListener( 'change', function ( e ) {
 			var vak = e.target;
@@ -259,6 +324,12 @@ function hlwr_instellingen_script() {
  */
 function hlwr_instellingen_pagina() {
 	$groepen = hlwr_onderdelen();
+	$tabs    = hlwr_tabbladen();
+	$actief  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+	if ( ! isset( $tabs[ $actief ] ) ) {
+		$actief = (string) key( $tabs );
+	}
+	$basis = admin_url( 'options-general.php?page=' . HLWR_PAGINA );
 	?>
 	<div class="wrap hlwr">
 		<div class="hlwr-kop">
@@ -271,36 +342,48 @@ function hlwr_instellingen_pagina() {
 		<form method="post" action="options.php">
 			<?php settings_fields( 'hlwr' ); ?>
 
-			<?php foreach ( $groepen as $groep => $onderdelen ) : ?>
-				<?php $groep_id = 'hlwr-groep-' . sanitize_title( $groep ); ?>
-				<section class="hlwr-groep" aria-labelledby="<?php echo esc_attr( $groep_id ); ?>">
-					<div class="hlwr-groepkop">
-						<h2 id="<?php echo esc_attr( $groep_id ); ?>"><?php echo esc_html( $groep ); ?></h2>
-					</div>
-					<?php foreach ( $onderdelen as $sleutel => $onderdeel ) : ?>
-						<?php
-						$is_uit = hlwr_uit( $sleutel );
-						$id     = 'hlwr-' . $sleutel;
-						?>
-						<div class="hlwr-rij<?php echo $is_uit ? '' : ' is-aan'; ?>">
-							<div class="hlwr-tekst">
-								<label class="hlwr-titel" for="<?php echo esc_attr( $id ); ?>" id="<?php echo esc_attr( $id ); ?>-titel"><?php echo esc_html( $onderdeel[0] ); ?></label>
-								<p class="hlwr-uitleg" id="<?php echo esc_attr( $id ); ?>-uitleg"><?php echo wp_kses( $onderdeel[1], array() ); ?></p>
-								<?php if ( ! empty( $onderdeel[2] ) ) : ?>
-									<p class="hlwr-let"><strong>Let op:</strong> <?php echo wp_kses( $onderdeel[2], array() ); ?></p>
-								<?php endif; ?>
-							</div>
-							<span class="hlwr-stand" id="<?php echo esc_attr( $id ); ?>-stand"><?php echo $is_uit ? 'Uitgeschakeld' : 'Staat aan (WordPress)'; ?></span>
-							<span class="hlwr-schakel">
-								<input type="checkbox" role="switch" id="<?php echo esc_attr( $id ); ?>" name="hlwr_uit[]" value="<?php echo esc_attr( $sleutel ); ?>" aria-describedby="<?php echo esc_attr( $id ); ?>-uitleg <?php echo esc_attr( $id ); ?>-stand" <?php checked( $is_uit ); ?>>
-								<span class="hlwr-spoor" aria-hidden="true"></span>
-							</span>
+			<nav class="nav-tab-wrapper hlwr-tabs" aria-label="Onderdelen">
+				<?php foreach ( $tabs as $slug => $tab ) : ?>
+					<a href="<?php echo esc_url( add_query_arg( 'tab', $slug, $basis ) ); ?>" class="nav-tab<?php echo $slug === $actief ? ' nav-tab-active' : ''; ?>" data-hlwr-tab="<?php echo esc_attr( $slug ); ?>"<?php echo $slug === $actief ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $tab[0] ); ?></a>
+				<?php endforeach; ?>
+			</nav>
+
+			<?php foreach ( $tabs as $slug => $tab ) : ?>
+				<?php // Alle tabbladen staan in het formulier (verborgen of niet): opslaan bewaart dus altijd alles. ?>
+				<div class="hlwr-paneel" id="hlwr-tab-<?php echo esc_attr( $slug ); ?>" data-hlwr-paneel="<?php echo esc_attr( $slug ); ?>"<?php echo $slug === $actief ? '' : ' hidden'; ?>>
+				<?php foreach ( $tab[1] as $groep ) : ?>
+					<?php $onderdelen = $groepen[ $groep ]; ?>
+					<?php $groep_id = 'hlwr-groep-' . sanitize_title( $groep ); ?>
+					<section class="hlwr-groep" aria-labelledby="<?php echo esc_attr( $groep_id ); ?>">
+						<div class="hlwr-groepkop">
+							<h2 id="<?php echo esc_attr( $groep_id ); ?>"><?php echo esc_html( $groep ); ?></h2>
 						</div>
-					<?php endforeach; ?>
-				</section>
+						<?php foreach ( $onderdelen as $sleutel => $onderdeel ) : ?>
+							<?php
+							$is_uit = hlwr_uit( $sleutel );
+							$id     = 'hlwr-' . $sleutel;
+							?>
+							<div class="hlwr-rij<?php echo $is_uit ? '' : ' is-aan'; ?>">
+								<div class="hlwr-tekst">
+									<label class="hlwr-titel" for="<?php echo esc_attr( $id ); ?>" id="<?php echo esc_attr( $id ); ?>-titel"><?php echo esc_html( $onderdeel[0] ); ?></label>
+									<p class="hlwr-uitleg" id="<?php echo esc_attr( $id ); ?>-uitleg"><?php echo wp_kses( $onderdeel[1], array() ); ?></p>
+									<?php if ( ! empty( $onderdeel[2] ) ) : ?>
+										<p class="hlwr-let"><strong>Let op:</strong> <?php echo wp_kses( $onderdeel[2], array() ); ?></p>
+									<?php endif; ?>
+								</div>
+								<span class="hlwr-stand" id="<?php echo esc_attr( $id ); ?>-stand"><?php echo $is_uit ? 'Uitgeschakeld' : 'Staat aan (WordPress)'; ?></span>
+								<span class="hlwr-schakel">
+									<input type="checkbox" role="switch" id="<?php echo esc_attr( $id ); ?>" name="hlwr_uit[]" value="<?php echo esc_attr( $sleutel ); ?>" aria-describedby="<?php echo esc_attr( $id ); ?>-uitleg <?php echo esc_attr( $id ); ?>-stand" <?php checked( $is_uit ); ?>>
+									<span class="hlwr-spoor" aria-hidden="true"></span>
+								</span>
+							</div>
+						<?php endforeach; ?>
+					</section>
+				<?php endforeach; ?>
+				</div>
 			<?php endforeach; ?>
 
-			<?php submit_button( 'Wijzigingen opslaan' ); ?>
+			<?php submit_button( 'Wijzigingen opslaan' ); // bewaart alle tabbladen in één keer ?>
 		</form>
 		<p class="hlwr-voet">De plugin wist niets: bestaande reacties blijven in de database, en een onderdeel dat je terug aanzet, werkt meteen weer zoals voorheen.</p>
 	</div>
