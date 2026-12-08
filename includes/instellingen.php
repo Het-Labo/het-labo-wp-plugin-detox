@@ -212,7 +212,8 @@ function hlwr_instellingen_opmaak() {
 		.hlwr-kop h1 { padding: 0; margin: 0; }
 		.hlwr-versie { color: var(--hlwr-zacht); font-size: 13px; }
 		.hlwr-intro { max-width: 720px; margin: 4px 0 16px; color: #3c434a; font-size: 14px; }
-		.hlwr-tabs { margin: 0 0 20px; }
+		.hlwr .hlwr-tabs { margin: 0; }
+		.hlwr-paneel { padding-top: 20px; }
 		.hlwr-tabs .nav-tab:focus-visible { outline: 2px solid var(--hlwr-accent); outline-offset: -2px; box-shadow: none; }
 		.hlwr-paneel[hidden] { display: none; }
 		.hlwr-groep { margin: 0 0 20px; background: #fff; border: 1px solid var(--hlwr-rand); border-radius: 4px; }
