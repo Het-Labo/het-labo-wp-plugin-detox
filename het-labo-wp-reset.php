@@ -2,13 +2,13 @@
 /**
  * Plugin Name:       WP Detox
  * Description:       Zet WordPress terug tot wat Het Labo nodig heeft: reacties en pingbacks volledig uit, de klassieke editor en klassieke widgets in plaats van de blokeditor, geen overbodige styles, emoji-scripts en links in de &lt;head&gt;, grote uploads onverkleind en SVG voor beheerders. Standaard staat alles uit; per onderdeel terug aan te zetten via Instellingen › WP Detox. Van Het Labo (tot 1.6.0: Het Labo WP Reset).
- * Version:           1.7.1
+ * Version:           1.7.2
  * Author:            Nick De Jaeger, <a href="https://www.het-labo.be/">Het Labo</a>
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Update URI:        https://github.com/Het-Labo/het-labo-wp-reset
+ * Update URI:        https://github.com/Het-Labo/het-labo-wp-plugin-detox
  * Text Domain:       het-labo-wp-reset
  */
 
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HLWR_VERSION', '1.7.1' );
+define( 'HLWR_VERSION', '1.7.2' );
 define( 'HLWR_PATH', plugin_dir_path( __FILE__ ) );
 
 /*
@@ -28,7 +28,7 @@ define( 'HLWR_PATH', plugin_dir_path( __FILE__ ) );
 // kostte het laden van de bibliotheek elke paginaweergave tijd, en zonder token mislukte elk uur een aanroep naar GitHub.
 if ( defined( 'HETLABO_GITHUB_TOKEN' ) && HETLABO_GITHUB_TOKEN && ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) ) {
 	require_once HLWR_PATH . 'vendor/plugin-update-checker/plugin-update-checker.php';
-	$hlwr_updates = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker( 'https://github.com/Het-Labo/het-labo-wp-reset/', __FILE__, 'het-labo-wp-reset', 1 ); // elk uur
+	$hlwr_updates = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker( 'https://github.com/Het-Labo/het-labo-wp-plugin-detox/', __FILE__, 'het-labo-wp-reset', 1 ); // elk uur
 	$hlwr_updates->getVcsApi()->enableReleaseAssets( '/het-labo-wp-reset\.zip$/' );
 	$hlwr_updates->setAuthentication( HETLABO_GITHUB_TOKEN );
 }
