@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Het Labo WP Detox
- * Description:       Zet WordPress terug tot wat Het Labo nodig heeft: reacties en pingbacks volledig uit, de klassieke editor en klassieke widgets in plaats van de blokeditor, geen overbodige styles, emoji-scripts en links in de &lt;head&gt;, grote uploads onverkleind en SVG voor beheerders. Standaard staat alles uit; per onderdeel terug aan te zetten via Instellingen › WP Detox. Van Het Labo (tot 1.6.0: Het Labo WP Reset).
- * Version:           1.7.3
+ * Description:       Schakelt overbodige WordPress-onderdelen uit, zoals reacties, de blokeditor en emoji-scripts. Elk onderdeel is terug aan te zetten via Instellingen › WP Detox.
+ * Version:           1.7.4
  * Author:            Nick De Jaeger, <a href="https://www.het-labo.be/">Het Labo</a>
  * Requires at least: 6.2
  * Requires PHP:      7.4
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HLWR_VERSION', '1.7.3' );
+define( 'HLWR_VERSION', '1.7.4' );
 define( 'HLWR_PATH', plugin_dir_path( __FILE__ ) );
 
 /*
