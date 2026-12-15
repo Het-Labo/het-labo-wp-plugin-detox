@@ -1,6 +1,6 @@
 /**
  * Volgorde slepen in de lijstschermen van wp-admin (zie includes/volgorde.php).
- * Een rij vastnemen en verslepen; na het loslaten gaat de nieuwe volgorde van de rijen op het scherm naar de server.
+ * Een rij aan de greep in de eerste kolom vastnemen en verslepen; na het loslaten gaat de nieuwe volgorde van de rijen op het scherm naar de server.
  */
 ( function ( $ ) {
 	'use strict';
@@ -16,7 +16,7 @@
 	if ( rijen().length < 2 ) { return; }
 
 	$( document.body ).addClass( 'hlwr-sleepbaar' );
-	$( '.tablenav.top' ).first().after( '<p class="hlwr-sleepuitleg">Sleep een rij om de volgorde te wijzigen.</p>' );
+	$( '.tablenav.top' ).first().after( '<p class="hlwr-sleepuitleg">Sleep een rij aan het icoon <span class="dashicons dashicons-menu" aria-hidden="true"></span> om de volgorde te wijzigen.</p>' );
 
 	function ids() {
 		return rijen().map( function () {
@@ -38,7 +38,7 @@
 		containment: 'parent',
 		distance: 6,
 		tolerance: 'pointer',
-		cancel: 'input, textarea, button, select, option, a, label, .row-actions, .inline-edit-row, .check-column',
+		handle: '.hlwr-greep',
 		placeholder: 'hlwr-plek',
 		helper: function ( e, $rij ) {
 			// De cellen hun breedte laten houden terwijl de rij los van de tabel zweeft.

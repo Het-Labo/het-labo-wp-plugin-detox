@@ -2,7 +2,7 @@
 /**
  * Volgorde slepen (sinds 1.8.0, in plaats van de plugin Simple Custom Post Order).
  *
- * In elk lijstscherm van inhoud sleep je de rijen in de volgorde die je wil: berichten, pagina's en eigen berichttypes
+ * In elk lijstscherm van inhoud sleep je de rijen aan de greep in de eerste kolom in de volgorde die je wil: berichten, pagina's en eigen berichttypes
  * (hlwr_inhoudstypes()), en categorieën, tags en eigen taxonomieën (hlwr_inhoudstaxonomieen()). Er valt niets te
  * kiezen: de extra staat aan voor alles.
  *
@@ -388,13 +388,63 @@ add_action( 'wp_ajax_hlwr_volgorde', function () {
 	wp_send_json_success();
 } );
 
-// Het script in de lijstschermen. Niet bij zoeken, bij een sortering op een kolom of in de prullenbak: daar klopt de
-// volgorde op het scherm niet met de bewaarde.
-add_action( 'admin_enqueue_scripts', function ( $haak ) {
-	if ( 'edit.php' !== $haak && 'edit-tags.php' !== $haak ) {
-		return;
+/**
+ * Kan er in deze lijst gesleept worden? Niet bij zoeken, bij een sortering op een kolom of in de prullenbak: daar
+ * klopt de volgorde op het scherm niet met de bewaarde. Bij een rij die na Snel bewerken opnieuw getekend wordt
+ * (admin-ajax), telt het adres van de lijst waar het verzoek vandaan komt.
+ *
+ * @return bool
+ */
+function hlwr_volgorde_lijst_sleepbaar() {
+	$vraag = $_GET;
+	if ( wp_doing_ajax() ) {
+		$vraag = array();
+		parse_str( (string) wp_parse_url( (string) wp_get_referer(), PHP_URL_QUERY ), $vraag );
 	}
-	if ( isset( $_GET['orderby'] ) || ( isset( $_GET['s'] ) && '' !== $_GET['s'] ) ) {
+	return ! isset( $vraag['orderby'] )
+		&& ( ! isset( $vraag['s'] ) || '' === $vraag['s'] )
+		&& ( ! isset( $vraag['post_status'] ) || 'trash' !== $vraag['post_status'] );
+}
+
+/** De greep in de sleepkolom. Zonder script (of in een lijst met één rij) blijft hij onzichtbaar. */
+const HLWR_VOLGORDE_GREEP = '<span class="hlwr-greep dashicons dashicons-menu" title="Sleep om de volgorde te wijzigen" aria-hidden="true"></span>';
+
+/*
+ * De sleepkolom (sinds 1.8.1): een smalle eerste kolom, zo breed als die van de selectievakjes, met een greep per rij.
+ * Slepen kan enkel aan die greep, zodat duidelijk is waar je de rij vastneemt en tekst selecteren in de rij blijft
+ * werken. De kop is leeg, dus de kolom staat niet bij de Scherminstellingen en is niet te verbergen.
+ */
+add_action( 'admin_init', function () {
+	$kolom = function ( $kolommen ) {
+		return hlwr_volgorde_lijst_sleepbaar() ? array_merge( array( 'hlwr_sleep' => '' ), (array) $kolommen ) : $kolommen;
+	};
+	foreach ( hlwr_inhoudstypes() as $type ) {
+		$soort = get_post_type_object( $type );
+		if ( ! $soort || ! current_user_can( $soort->cap->edit_others_posts ) ) {
+			continue;
+		}
+		add_filter( "manage_{$type}_posts_columns", $kolom, 999 );
+		add_action( "manage_{$type}_posts_custom_column", function ( $naam ) {
+			if ( 'hlwr_sleep' === $naam ) {
+				echo HLWR_VOLGORDE_GREEP; // phpcs:ignore WordPress.Security.EscapeOutput -- vaste HTML
+			}
+		} );
+	}
+	foreach ( hlwr_inhoudstaxonomieen() as $taxonomie ) {
+		$soort = get_taxonomy( $taxonomie );
+		if ( ! $soort || ! current_user_can( $soort->cap->manage_terms ) ) {
+			continue;
+		}
+		add_filter( "manage_edit-{$taxonomie}_columns", $kolom, 999 );
+		add_filter( "manage_{$taxonomie}_custom_column", function ( $inhoud, $naam ) {
+			return 'hlwr_sleep' === $naam ? HLWR_VOLGORDE_GREEP : $inhoud;
+		}, 10, 2 );
+	}
+} );
+
+// Het script en de opmaak in de lijstschermen.
+add_action( 'admin_enqueue_scripts', function ( $haak ) {
+	if ( ( 'edit.php' !== $haak && 'edit-tags.php' !== $haak ) || ! hlwr_volgorde_lijst_sleepbaar() ) {
 		return;
 	}
 	$scherm = get_current_screen();
@@ -404,7 +454,7 @@ add_action( 'admin_enqueue_scripts', function ( $haak ) {
 	if ( 'edit.php' === $haak ) {
 		$type  = $scherm->post_type;
 		$soort = get_post_type_object( $type );
-		if ( ! $soort || ! in_array( $type, hlwr_inhoudstypes(), true ) || ! current_user_can( $soort->cap->edit_others_posts ) || ( isset( $_GET['post_status'] ) && 'trash' === $_GET['post_status'] ) ) {
+		if ( ! $soort || ! in_array( $type, hlwr_inhoudstypes(), true ) || ! current_user_can( $soort->cap->edit_others_posts ) ) {
 			return;
 		}
 		$gegevens = array( 'soort' => 'post', 'type' => $type, 'voorvoegsel' => 'post-' );
@@ -419,5 +469,17 @@ add_action( 'admin_enqueue_scripts', function ( $haak ) {
 	$gegevens['nonce'] = wp_create_nonce( 'hlwr_volgorde' );
 	wp_enqueue_script( 'hlwr-volgorde', HLWR_URL . 'assets/volgorde.js', array( 'jquery', 'jquery-ui-sortable', 'wp-a11y' ), HLWR_VERSION, true );
 	wp_localize_script( 'hlwr-volgorde', 'hlwrVolgorde', $gegevens );
-	wp_add_inline_style( 'common', '.hlwr-sleepbaar #the-list > tr { cursor: grab; } .hlwr-sleepbaar #the-list > tr.ui-sortable-helper { cursor: grabbing; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); display: table; } .hlwr-sleepbaar #the-list > tr.hlwr-plek td, .hlwr-sleepbaar #the-list > tr.hlwr-plek th { background: #f0f6fc; border-top: 2px dashed #72aee6; border-bottom: 2px dashed #72aee6; } .hlwr-sleepbaar #the-list.hlwr-bezig { opacity: .6; } .hlwr-sleepuitleg { color: #646970; margin: 6px 0 0; }' );
+	wp_add_inline_style( 'common',
+		'.wp-list-table .column-hlwr_sleep { width: 2.2em; padding: 9px 0 0 8px; vertical-align: top; }'
+		. ' .wp-list-table .hlwr-greep { visibility: hidden; color: #8c8f94; cursor: grab; }'
+		. ' .hlwr-sleepbaar .wp-list-table .hlwr-greep { visibility: visible; }'
+		. ' .hlwr-sleepbaar .wp-list-table .hlwr-greep:hover { color: #1d2327; }'
+		. ' .hlwr-sleepbaar #the-list > tr.ui-sortable-helper { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); display: table; }'
+		. ' .hlwr-sleepbaar #the-list > tr.ui-sortable-helper .hlwr-greep { cursor: grabbing; color: #1d2327; }'
+		. ' .hlwr-sleepbaar #the-list > tr.hlwr-plek td, .hlwr-sleepbaar #the-list > tr.hlwr-plek th { background: #f0f6fc; border-top: 2px dashed #72aee6; border-bottom: 2px dashed #72aee6; }'
+		. ' .hlwr-sleepbaar #the-list.hlwr-bezig { opacity: .6; }'
+		. ' .hlwr-sleepuitleg { color: #646970; margin: 6px 0 0; }'
+		// Op een smal scherm toont WordPress enkel de titelkolom, en slepen met de vinger kan niet: de kolom valt weg.
+		. ' @media screen and (max-width: 782px) { .wp-list-table .column-hlwr_sleep { display: none !important; } .hlwr-sleepuitleg { display: none; } }'
+	);
 } );

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Het Labo WP Detox
  * Description:       Schakelt overbodige WordPress-onderdelen uit, zoals reacties, de blokeditor en emoji-scripts, en voegt toe: het admin-menu herschikken, volgorde slepen en dupliceren. Instellen via Instellingen › WP Detox.
- * Version:           1.8.0
+ * Version:           1.8.1
  * Author:            Nick De Jaeger, <a href="https://www.het-labo.be/">Het Labo</a>
  * Requires at least: 6.2
  * Requires PHP:      7.4
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HLWR_VERSION', '1.8.0' );
+define( 'HLWR_VERSION', '1.8.1' );
 define( 'HLWR_PATH', plugin_dir_path( __FILE__ ) );
 define( 'HLWR_URL', plugin_dir_url( __FILE__ ) );
 

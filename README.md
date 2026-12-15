@@ -146,7 +146,8 @@ WP Detox zelf en het menu erboven zijn niet te verbergen. Een plugin die later
 bijkomt, verschijnt vanzelf: een hoofdmenu onderaan, een item achteraan in zijn
 eigen menu. Opslag: de optie `hlwr_menu`.
 
-**Volgorde slepen.** In elk lijstscherm van inhoud sleep je de rijen: berichten,
+**Volgorde slepen.** In elk lijstscherm van inhoud sleep je de rijen aan de greep in
+de eerste kolom (sinds 1.8.1; in 1.8.0 was de hele rij de greep): berichten,
 pagina's en eigen berichttypes, categorieën, tags en eigen taxonomieën. Er valt
 niets te kiezen: aan is aan voor alles, behalve media en de types van ACF en
 WooCommerce (filters `hlwr_inhoudstypes` en `hlwr_inhoudstaxonomieen`). De
