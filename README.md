@@ -118,6 +118,72 @@ afgesloten gebruikerslijst in de REST API:
 Zoals elk nieuw onderdeel staan ze na de update meteen uitgeschakeld, ook op
 bestaande sites; enkel de feeds blijven aan.
 
+## Extra's (sinds 1.8.0)
+
+Drie functies die de plugin **toevoegt**, zodat een site drie aparte plugins minder
+nodig heeft. Ze staan in het tabblad *Extra's*, elk met een schakelaar die
+standaard **aan** staat (groen = aan); bewaard wordt enkel wat uit staat (optie
+`hlwr_extra_uit`). De code staat in `includes/extras.php` en de drie bestanden
+hieronder.
+
+| Extra | Vervangt | Bestand |
+|---|---|---|
+| Menu herschikken | Admin Menu Editor | `includes/menu.php`, `assets/menu.js` |
+| Volgorde slepen | Simple Custom Post Order | `includes/volgorde.php`, `assets/volgorde.js` |
+| Dupliceren | Duplicate Page | `includes/dupliceren.php` |
+
+Zolang de oude plugin nog actief is, houdt de extra zich stil (het tabblad zegt
+*Wacht op …*): twee plugins die hetzelfde doen, zitten elkaar in de weg.
+
+**Menu herschikken.** Op *Extra's › Menu aanpassen* (`?page=het-labo-wp-reset&scherm=menu`)
+sleep je de hoofdmenu's en de items eronder in volgorde, zet je een item in een
+ander menu of in het hoofdmenu, geef je een eigen naam, verberg je items en zet je
+scheidingslijnen. Niet: eigen links, iconen en rechten per rol. De plugin raakt de
+registratie van de menu's niet aan: pas net voor WordPress het menu tekent (filter
+`submenu_file`), zet ze de items in de gevraagde volgorde, dus rechten en adressen
+blijven die van WordPress. Verbergen is enkel weglaten uit het menu. Het item van
+WP Detox zelf en het menu erboven zijn niet te verbergen. Een plugin die later
+bijkomt, verschijnt vanzelf: een hoofdmenu onderaan, een item achteraan in zijn
+eigen menu. Opslag: de optie `hlwr_menu`.
+
+**Volgorde slepen.** In elk lijstscherm van inhoud sleep je de rijen: berichten,
+pagina's en eigen berichttypes, categorieën, tags en eigen taxonomieën. Er valt
+niets te kiezen: aan is aan voor alles, behalve media en de types van ACF en
+WooCommerce (filters `hlwr_inhoudstypes` en `hlwr_inhoudstaxonomieen`). De
+volgorde staat op dezelfde plek als bij Simple Custom Post Order (`menu_order`
+in `wp_posts`, de kolom `term_order` in `wp_terms`), dus een bestaande volgorde
+blijft. Een lijst volgt de gesleepte volgorde pas vanaf de eerste keer dat
+iemand erin sleept (optie `hlwr_volgorde`); tot dan blijven berichten op datum
+staan. Vanaf dan volgt ook de voorkant waar het thema zelf geen sortering kiest,
+komt een nieuw item bovenaan en volgen de links vorige/volgende de lijst. Voor
+één query de gewone sortering: `'hlwr_geen_volgorde' => true`. Slepen kan niet
+bij zoeken of bij een sortering op een kolom.
+
+**Dupliceren.** Een link *Dupliceren* bij elk item in de lijstschermen, in het
+vak Publiceren en in de adminbalk, voor wie het item mag bewerken. De kopie is
+een concept met "(kopie)" achter de titel en neemt de inhoud, alle velden (ACF,
+secties, SEO, uitgelichte afbeelding, template) en de termen over; je komt meteen
+in het bewerkscherm. Met Polylang blijft de kopie in dezelfde taal, zonder
+koppeling met de vertalingen van het origineel.
+
+### Overstappen van de drie oude plugins
+
+De volgorde is belangrijk, want de oude plugins wissen hun instellingen als je
+ze verwijdert, en Simple Custom Post Order wist dan ook de volgorde van alle
+termen:
+
+1. Werk WP Detox bij naar 1.8.0 of later en **open één keer wp-admin**. Daarbij
+   neemt de plugin het menu van Admin Menu Editor over (optie `ws_menu_editor`),
+   de aangevinkte types van Simple Custom Post Order (`scporder_options`), en zet
+   ze de vlag `scporder_term_order_owner` op `foreign`, zodat de kolom
+   `term_order` blijft bij het verwijderen.
+2. Deactiveer de drie oude plugins. De extra's nemen het meteen over; kijk het
+   menu na op *Extra's › Menu aanpassen*.
+3. Verwijder de oude plugins.
+
+Uit Admin Menu Editor gaan niet mee: eigen links, gewijzigde iconen en adressen,
+en rechten per rol.
+
 ## Het scherm (sinds 1.5.0, onder Instellingen sinds 1.6.0)
 
 Sinds 1.7.0 staan de groepen verdeeld over vier tabbladen: *Inhoud en editor*

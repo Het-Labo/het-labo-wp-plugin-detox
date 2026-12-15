@@ -111,6 +111,8 @@ function hlwr_tabbladen() {
 	if ( $overig ) {
 		$tabs['overig'] = array( 'Overige', $overig );
 	}
+	// De extra's (sinds 1.8.0) zijn geen groep van uit te schakelen onderdelen: het scherm tekent dit tabblad apart.
+	$tabs['extras'] = array( 'Extra\'s', array() );
 	return $tabs;
 }
 
@@ -236,6 +238,13 @@ function hlwr_instellingen_opmaak() {
 		.hlwr-schakel input:checked + .hlwr-spoor { background: var(--hlwr-uit); }
 		.hlwr-schakel input:checked + .hlwr-spoor::after { transform: translateX(18px); }
 		.hlwr-schakel input:focus-visible + .hlwr-spoor { outline: 2px solid #1d2327; outline-offset: 2px; }
+		/* Extra's: de schakelaar is groen als de functie aan staat, en de stand staat enkel in beeld als ze uit staat of wacht. */
+		.hlwr-groepuitleg { color: var(--hlwr-zacht); }
+		.hlwr-schakel-extra input:checked + .hlwr-spoor { background: #00a32a; }
+		.hlwr-extras .hlwr-rij .hlwr-stand { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+		.hlwr-extras .hlwr-rij.is-extra-uit .hlwr-stand { position: static; width: auto; height: auto; padding: 3px 10px; margin: 0; overflow: visible; clip-path: none; background: #f0f0f1; color: #50575e; }
+		.hlwr-wacht { border-left-color: #72aee6; }
+		.hlwr-actie { margin: 8px 0 0; }
 		.hlwr .submit { margin: 0 0 12px; padding: 0; }
 		.hlwr-voet { color: var(--hlwr-zacht); font-size: 12px; }
 		@media (prefers-reduced-motion: reduce) { .hlwr-spoor, .hlwr-spoor::after { transition: none; } }
@@ -264,7 +273,7 @@ function hlwr_instellingen_script() {
 	( function () {
 		var formulier = document.querySelector( '.hlwr form' );
 		if ( ! formulier ) { return; }
-		var vakken = Array.prototype.slice.call( formulier.querySelectorAll( 'input[name="hlwr_uit[]"]' ) );
+		var vakken = Array.prototype.slice.call( formulier.querySelectorAll( 'input[name="hlwr_uit[]"], input[name="hlwr_extra[]"]' ) );
 		var begin = vakken.map( function ( v ) { return v.checked; } );
 		var opgeslagen = false;
 
@@ -303,6 +312,11 @@ function hlwr_instellingen_script() {
 
 		formulier.addEventListener( 'change', function ( e ) {
 			var vak = e.target;
+			if ( vak.name === 'hlwr_extra[]' ) {
+				vak.closest( '.hlwr-rij' ).classList.toggle( 'is-extra-uit', ! vak.checked );
+				vak.closest( '.hlwr-rij' ).querySelector( '.hlwr-stand' ).textContent = vak.checked ? 'Aan' : 'Uit';
+				return;
+			}
 			if ( vak.name !== 'hlwr_uit[]' ) { return; }
 			var rij = vak.closest( '.hlwr-rij' );
 			rij.classList.toggle( 'is-aan', ! vak.checked );
@@ -319,11 +333,58 @@ function hlwr_instellingen_script() {
 }
 
 /**
+ * Het tabblad Extra's: per extra een schakelaar die standaard aan staat (groen = de functie werkt).
+ *
+ * @return void
+ */
+function hlwr_extras_paneel() {
+	?>
+	<section class="hlwr-groep hlwr-extras" aria-labelledby="hlwr-groep-extras">
+		<div class="hlwr-groepkop">
+			<h2 id="hlwr-groep-extras">Extra's</h2>
+			<span class="hlwr-groepuitleg">Functies die de plugin toevoegt. Hier betekent een groene schakelaar dat de functie <strong>aan</strong> staat.</span>
+		</div>
+		<?php foreach ( hlwr_extras() as $sleutel => $extra ) : ?>
+			<?php
+			$gekozen = hlwr_extra_gekozen( $sleutel );
+			$oud     = hlwr_oude_plugin( $sleutel );
+			$id      = 'hlwr-extra-' . $sleutel;
+			?>
+			<div class="hlwr-rij<?php echo $gekozen ? '' : ' is-extra-uit'; ?>">
+				<div class="hlwr-tekst">
+					<label class="hlwr-titel" for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $extra[0] ); ?></label>
+					<p class="hlwr-uitleg" id="<?php echo esc_attr( $id ); ?>-uitleg"><?php echo esc_html( $extra[1] ); ?></p>
+					<?php if ( ! empty( $extra[2] ) ) : ?>
+						<p class="hlwr-let"><strong>Let op:</strong> <?php echo esc_html( $extra[2] ); ?></p>
+					<?php endif; ?>
+					<?php if ( '' !== $oud ) : ?>
+						<p class="hlwr-let hlwr-wacht"><strong>Wacht op <?php echo esc_html( $oud ); ?>:</strong> die plugin is nog actief en doet hetzelfde, dus deze functie houdt zich stil. De instellingen van <?php echo esc_html( $oud ); ?> zijn al overgenomen: schakel de plugin uit bij Plugins en deze functie neemt het over.</p>
+					<?php elseif ( 'menu' === $sleutel && $gekozen ) : ?>
+						<p class="hlwr-actie"><a class="button" href="<?php echo esc_url( admin_url( 'options-general.php?page=' . HLWR_PAGINA . '&scherm=menu' ) ); ?>">Menu aanpassen</a></p>
+					<?php endif; ?>
+				</div>
+				<span class="hlwr-stand" id="<?php echo esc_attr( $id ); ?>-stand"><?php echo $gekozen ? ( '' !== $oud ? 'Wacht' : 'Aan' ) : 'Uit'; ?></span>
+				<span class="hlwr-schakel hlwr-schakel-extra">
+					<input type="checkbox" role="switch" id="<?php echo esc_attr( $id ); ?>" name="hlwr_extra[]" value="<?php echo esc_attr( $sleutel ); ?>" aria-describedby="<?php echo esc_attr( $id ); ?>-uitleg" <?php checked( $gekozen ); ?>>
+					<span class="hlwr-spoor" aria-hidden="true"></span>
+				</span>
+			</div>
+		<?php endforeach; ?>
+	</section>
+	<?php
+}
+
+/**
  * Het scherm Instellingen › WP Detox.
  *
  * @return void
  */
 function hlwr_instellingen_pagina() {
+	// Het scherm Menu aanpassen hangt onder hetzelfde menu-item (includes/menu.php).
+	if ( isset( $_GET['scherm'] ) && 'menu' === $_GET['scherm'] && function_exists( 'hlwr_menu_scherm' ) ) {
+		hlwr_menu_scherm();
+		return;
+	}
 	$groepen = hlwr_onderdelen();
 	$tabs    = hlwr_tabbladen();
 	$actief  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
@@ -338,7 +399,7 @@ function hlwr_instellingen_pagina() {
 			<span class="hlwr-versie">versie <?php echo esc_html( HLWR_VERSION ); ?></span>
 		</div>
 		<hr class="wp-header-end"><?php // hierna zet wp-admin de meldingen; anders belanden ze midden in de kop ?>
-		<p class="hlwr-intro">Deze plugin schakelt onderdelen van WordPress uit die een site van Het Labo niet nodig heeft. Een rode schakelaar betekent dat het onderdeel <strong>uitgeschakeld</strong> is. Zet de schakelaar uit (grijs) om het onderdeel terug te laten werken zoals WordPress het standaard doet.</p>
+		<p class="hlwr-intro">Deze plugin schakelt onderdelen van WordPress uit die een site van Het Labo niet nodig heeft. Een rode schakelaar betekent dat het onderdeel <strong>uitgeschakeld</strong> is. Zet de schakelaar uit (grijs) om het onderdeel terug te laten werken zoals WordPress het standaard doet. Het tabblad Extra's werkt andersom: daar staan functies die de plugin toevoegt.</p>
 
 		<form method="post" action="options.php">
 			<?php settings_fields( 'hlwr' ); ?>
@@ -352,6 +413,9 @@ function hlwr_instellingen_pagina() {
 			<?php foreach ( $tabs as $slug => $tab ) : ?>
 				<?php // Alle tabbladen staan in het formulier (verborgen of niet): opslaan bewaart dus altijd alles. ?>
 				<div class="hlwr-paneel" id="hlwr-tab-<?php echo esc_attr( $slug ); ?>" data-hlwr-paneel="<?php echo esc_attr( $slug ); ?>"<?php echo $slug === $actief ? '' : ' hidden'; ?>>
+				<?php if ( 'extras' === $slug ) : ?>
+					<?php hlwr_extras_paneel(); ?>
+				<?php endif; ?>
 				<?php foreach ( $tab[1] as $groep ) : ?>
 					<?php $onderdelen = $groepen[ $groep ]; ?>
 					<?php $groep_id = 'hlwr-groep-' . sanitize_title( $groep ); ?>
