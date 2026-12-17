@@ -138,7 +138,9 @@ Zolang de oude plugin nog actief is, houdt de extra zich stil (het tabblad zegt
 **Menu herschikken.** Op *Extra's › Menu aanpassen* (`?page=het-labo-wp-reset&scherm=menu`)
 sleep je de hoofdmenu's en de items eronder in volgorde, zet je een item in een
 ander menu of in het hoofdmenu, geef je een eigen naam, verberg je items en zet je
-scheidingslijnen. Niet: eigen links, iconen en rechten per rol. De plugin raakt de
+scheidingslijnen. Sinds 1.8.2 staan de items onder een hoofdmenu dichtgeklapt (pijltje per menu, plus
+*Alles openklappen* en *Alles dichtklappen*), zodat een hoofdmenu verslepen niet over lange lijsten moet; een item
+naar een ander menu slepen kan enkel in een menu dat open staat. Niet: eigen links, iconen en rechten per rol. De plugin raakt de
 registratie van de menu's niet aan: pas net voor WordPress het menu tekent (filter
 `submenu_file`), zet ze de items in de gevraagde volgorde, dus rechten en adressen
 blijven die van WordPress. Verbergen is enkel weglaten uit het menu. Het item van

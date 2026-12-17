@@ -4,7 +4,8 @@
  *
  * Op Instellingen › WP Detox › Extra's › Menu aanpassen bepaal je hoe het menu van wp-admin eruitziet: de volgorde van
  * de hoofditems en van de items eronder, een item naar een ander menu of naar het hoofdmenu verplaatsen, een eigen
- * naam geven, verbergen, en scheidingslijnen zetten. Niet: eigen links, iconen of rechten per rol.
+ * naam geven, verbergen, en scheidingslijnen zetten. Niet: eigen links, iconen of rechten per rol. De items onder een
+ * hoofdmenu staan op het scherm dichtgeklapt (sinds 1.8.2), zodat een hoofdmenu verslepen overzichtelijk blijft.
  *
  * Opslag: de optie hlwr_menu, array( 'versie', 'bron' (ame of hand), 'merk', 'menu' ). 'menu' is de lijst van het
  * hoofdmenu, elk deel is array( 'lijn' => true ) of
@@ -573,8 +574,8 @@ function hlwr_menu_rij( $knoop ) {
 	$is_top = '' === $knoop['ouder'];
 	$icoon = $is_top && isset( $knoop['item'][6] ) && 0 === strpos( (string) $knoop['item'][6], 'dashicons-' ) ? (string) $knoop['item'][6] : ( $is_top ? 'dashicons-admin-generic' : '' );
 	printf(
-		'<li class="hlwr-mi%1$s" data-id="%2$s"%3$s><div class="hlwr-mi-rij"><span class="hlwr-greep dashicons dashicons-menu" aria-hidden="true"></span>%4$s<span class="hlwr-mi-naam">%5$s</span><input type="text" class="hlwr-mi-titel" value="%6$s" placeholder="Eigen naam" aria-label="%7$s" maxlength="120"><label class="hlwr-mi-verbergen"><input type="checkbox" class="hlwr-mi-verberg"%8$s%9$s> Verbergen</label><span class="hlwr-mi-knoppen"><button type="button" class="button-link hlwr-op" aria-label="%10$s"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button><button type="button" class="button-link hlwr-neer" aria-label="%11$s"><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button></span></div><ul class="hlwr-menu-sub">',
-		$knoop['verborgen'] ? ' is-verborgen' : '',
+		'<li class="hlwr-mi%1$s" data-id="%2$s"%3$s><div class="hlwr-mi-rij"><span class="hlwr-greep dashicons dashicons-menu" aria-hidden="true"></span><button type="button" class="button-link hlwr-klap" aria-expanded="false" aria-label="%12$s"><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span></button>%4$s<span class="hlwr-mi-naam">%5$s <span class="hlwr-mi-aantal">%13$s</span></span><input type="text" class="hlwr-mi-titel" value="%6$s" placeholder="Eigen naam" aria-label="%7$s" maxlength="120"><label class="hlwr-mi-verbergen"><input type="checkbox" class="hlwr-mi-verberg"%8$s%9$s> Verbergen</label><span class="hlwr-mi-knoppen"><button type="button" class="button-link hlwr-op" aria-label="%10$s"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button><button type="button" class="button-link hlwr-neer" aria-label="%11$s"><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button></span></div><ul class="hlwr-menu-sub">',
+		( $knoop['verborgen'] ? ' is-verborgen' : '' ) . ' is-dicht' . ( $knoop['sub'] ? ' heeft-items' : '' ),
 		esc_attr( $knoop['id'] ),
 		$is_top ? ' data-top="1"' : '',
 		$icoon ? '<span class="hlwr-mi-icoon dashicons ' . esc_attr( $icoon ) . '" aria-hidden="true"></span>' : '',
@@ -584,7 +585,9 @@ function hlwr_menu_rij( $knoop ) {
 		checked( $knoop['verborgen'], true, false ),
 		$vast ? ' disabled title="Dit item blijft altijd zichtbaar"' : '',
 		esc_attr( sprintf( '%s omhoog', $naam ) ),
-		esc_attr( sprintf( '%s omlaag', $naam ) )
+		esc_attr( sprintf( '%s omlaag', $naam ) ),
+		esc_attr( sprintf( 'Items onder %s tonen of verbergen', $naam ) ),
+		$knoop['sub'] ? '(' . count( $knoop['sub'] ) . ')' : ''
 	);
 	foreach ( $knoop['sub'] as $kind ) {
 		hlwr_menu_rij( $kind );
@@ -620,11 +623,13 @@ function hlwr_menu_scherm() {
 		<?php if ( is_array( $instelling ) && isset( $instelling['bron'] ) && 'ame' === $instelling['bron'] && ! empty( $instelling['menu'] ) ) : ?>
 			<div class="notice notice-info"><p>Dit menu is overgenomen uit Admin Menu Editor. Eigen links en rechten per rol uit die plugin gaan niet mee.</p></div>
 		<?php endif; ?>
-		<p class="hlwr-intro">Sleep een item aan de greep om de volgorde te wijzigen. Een item uit een menu kan je naar een ander menu slepen of naar het hoofdmenu; een hoofdmenu van WordPress blijft een hoofdmenu. Een verborgen item is enkel uit het menu weg: de pagina zelf blijft bestaan. De wijziging geldt voor alle gebruikers.</p>
+		<p class="hlwr-intro">Sleep een item aan de greep om de volgorde te wijzigen. De items onder een hoofdmenu staan dichtgeklapt: klap ze open met het pijltje. Een item uit een menu kan je naar een ander menu slepen (klap dat menu eerst open) of naar het hoofdmenu; een hoofdmenu van WordPress blijft een hoofdmenu. Een verborgen item is enkel uit het menu weg: de pagina zelf blijft bestaan. De wijziging geldt voor alle gebruikers.</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="hlwr-menu-formulier">
 			<input type="hidden" name="action" value="hlwr_menu">
 			<input type="hidden" name="hlwr_menu_json" id="hlwr-menu-json" value="">
 			<?php wp_nonce_field( 'hlwr_menu' ); ?>
+			<p class="hlwr-klapknoppen"><button type="button" class="button-link" id="hlwr-menu-open">Alles openklappen</button> <span aria-hidden="true">|</span> <button type="button" class="button-link" id="hlwr-menu-dicht">Alles dichtklappen</button></p>
+			<noscript><style>.hlwr-mi.is-dicht > .hlwr-menu-sub { display: block !important; }</style></noscript>
 			<ul id="hlwr-menu" class="hlwr-menu-top">
 				<?php
 				foreach ( $boom as $knoop ) {
@@ -646,8 +651,22 @@ function hlwr_menu_scherm() {
 		.hlwr-mi { margin: 0 0 6px; }
 		.hlwr-mi-rij { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: #fff; border: 1px solid var(--hlwr-rand); border-radius: 4px; }
 		.hlwr-greep { flex: none; color: #8c8f94; cursor: grab; }
+		/* In- en uitklappen (sinds 1.8.2): standaard dicht, zodat een hoofdmenu verslepen niet over lange lijsten moet. Een
+		   leeg menu blijft een plek om een item in te laten vallen. */
+		.hlwr-klapknoppen { margin: 0 0 10px; }
+		.hlwr-menuscherm .hlwr-klap { flex: none; width: 20px; height: 20px; padding: 0; color: #50575e; text-decoration: none; visibility: hidden; }
+		.hlwr-menuscherm .hlwr-menu-top > .hlwr-mi.heeft-items > .hlwr-mi-rij > .hlwr-klap { visibility: visible; }
+		.hlwr-menu-sub .hlwr-klap { display: none; }
+		.hlwr-klap .dashicons { transition: transform .12s; }
+		.hlwr-mi:not(.is-dicht) > .hlwr-mi-rij > .hlwr-klap .dashicons { transform: rotate(90deg); }
+		.hlwr-klap:hover, .hlwr-klap:focus { color: var(--hlwr-accent); }
+		.hlwr-mi.is-dicht > .hlwr-menu-sub:not(:empty) { display: none; }
+		.hlwr-menu-top > .hlwr-mi.is-dicht > .hlwr-menu-sub:not(:empty) { margin: 0; }
+		.hlwr-mi-aantal { font-weight: 400; color: #646970; }
+		.hlwr-menu-sub .hlwr-mi-aantal { display: none; }
+		@media (prefers-reduced-motion: reduce) { .hlwr-klap .dashicons { transition: none; } }
 		.hlwr-mi-icoon { flex: none; color: #50575e; }
-		.hlwr-menu-top > .hlwr-mi:not(.hlwr-lijn) > .hlwr-mi-rij > .hlwr-greep + .hlwr-mi-naam { padding-left: 30px; } /* een item dat naar het hoofdmenu verhuisde, heeft geen eigen icoon */
+		.hlwr-menu-top > .hlwr-mi:not(.hlwr-lijn) > .hlwr-mi-rij > .hlwr-klap + .hlwr-mi-naam { padding-left: 30px; } /* een item dat naar het hoofdmenu verhuisde, heeft geen eigen icoon */
 		.hlwr-mi-naam { flex: 1 1 140px; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 		.hlwr-menu-sub .hlwr-mi-naam { font-weight: 400; }
 		.hlwr-mi-titel { flex: 1 1 160px; min-width: 0; }
