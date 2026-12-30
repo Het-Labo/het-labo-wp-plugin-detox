@@ -120,17 +120,19 @@ bestaande sites; enkel de feeds blijven aan.
 
 ## Extra's (sinds 1.8.0)
 
-Drie functies die de plugin **toevoegt**, zodat een site drie aparte plugins minder
-nodig heeft. Ze staan in het tabblad *Extra's*, elk met een schakelaar die
-standaard **aan** staat (groen = aan); bewaard wordt enkel wat uit staat (optie
-`hlwr_extra_uit`). De code staat in `includes/extras.php` en de drie bestanden
-hieronder.
+Functies die de plugin **toevoegt**. De eerste drie vervangen een aparte plugin. Ze
+staan in het tabblad *Extra's*, elk met een schakelaar die standaard **aan** staat
+(groen = aan); bewaard wordt enkel wat uit staat (optie `hlwr_extra_uit`).
+Uitzondering: *Markdown voor AI-agents* staat standaard **uit** en wordt bewaard in
+`hlwr_extra_bewust_aan` als iemand het aanzet. De code staat in `includes/extras.php`
+en de bestanden hieronder.
 
 | Extra | Vervangt | Bestand |
 |---|---|---|
 | Menu herschikken | Admin Menu Editor | `includes/menu.php`, `assets/menu.js` |
 | Volgorde slepen | Simple Custom Post Order | `includes/volgorde.php`, `assets/volgorde.js` |
 | Dupliceren | Duplicate Page | `includes/dupliceren.php` |
+| Markdown voor AI-agents (standaard uit) | – | `includes/markdown.php`, `includes/markdown-omzetting.php` |
 
 Zolang de oude plugin nog actief is, houdt de extra zich stil (het tabblad zegt
 *Wacht op …*): twee plugins die hetzelfde doen, zitten elkaar in de weg.
@@ -168,6 +170,26 @@ een concept met "(kopie)" achter de titel en neemt de inhoud, alle velden (ACF,
 secties, SEO, uitgelichte afbeelding, template) en de termen over; je komt meteen
 in het bewerkscherm. Met Polylang blijft de kopie in dezelfde taal, zonder
 koppeling met de vertalingen van het origineel.
+
+**Markdown voor AI-agents** (sinds 1.9.0, standaard uit). Wie een pagina opvraagt met
+`Accept: text/markdown`, krijgt op hetzelfde adres enkel de inhoud, als Markdown
+([acceptmarkdown.com](https://acceptmarkdown.com/), RFC 9110 en RFC 7763). Browsers en
+zoekmachines vragen daar niet om en krijgen dezelfde HTML als voorheen.
+
+- De Markdown komt uit `<main>` van de pagina zoals het thema ze tekent, dus ook uit
+  secties en ACF-velden. Navigatie, formulieren, scripts en alles met `hidden` of
+  `aria-hidden="true"` vallen weg. Heeft een thema geen `<main>`, dan telt de body
+  zonder kop en voet.
+- Beide versies krijgen `Vary: Accept`. **Een paginacache** (plugin, hosting of CDN) die
+  daar geen rekening mee houdt, geeft een agent toch de HTML: kijk dat na voor je de
+  extra aanzet.
+- Een 404 blijft een 404, met een korte uitleg en links naar de homepage, de sitemap en
+  `llms.txt` (als ze bestaan; filter `hlwr_markdown_404_links`).
+- Wie noch HTML noch Markdown aanvaardt, krijgt een 406. Zonder `Accept` of met `*/*`
+  komt gewoon de HTML.
+- Feeds, `robots.txt`, sitemaps, de REST API en doorverwijzingen veranderen niet.
+
+Nakijken: `curl -sS -L -i -H 'Accept: text/markdown' https://www.voorbeeld.be/`.
 
 ### Overstappen van de drie oude plugins
 
@@ -230,7 +252,15 @@ een GitHub-token met enkel leesrecht op de repo's van Het Labo:
 define( 'HETLABO_GITHUB_TOKEN', '…' );
 ```
 
-Een release maken: versie verhogen in de kop en in `HLWR_VERSION`
+## Tests
+
+`php tests/markdown.php` test het lezen van `Accept` en het omzetten van HTML, zonder
+WordPress; de release-Action draait dit ook. `tests/wordpress.sh` zet een tijdelijke
+WordPress op (SQLite, geen databank nodig) en kijkt de antwoorden en headers na.
+
+## Een release maken
+
+Versie verhogen in de kop en in `HLWR_VERSION`
 (`het-labo-wp-reset.php`), committen, dan `git tag -a vX.Y.Z -m vX.Y.Z` en
 `git push --follow-tags`. De GitHub Action kijkt na of de tag op `main` staat, controleert de syntaxis op
 PHP 7.4 en de versie, bouwt

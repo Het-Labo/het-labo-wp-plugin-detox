@@ -8,8 +8,12 @@
  * - dupliceren: een bericht, pagina of item van een eigen berichttype kopiëren (in plaats van Duplicate Page), zie
  *               includes/dupliceren.php.
  *
+ * - markdown:   de inhoud van een pagina als Markdown voor wie daarom vraagt (AI-agents), zie includes/markdown.php.
+ *
  * Anders dan de rest van de plugin staat een extra aan tot iemand hem uitschakelt. Bewaard wordt enkel wat uit staat
- * (optie hlwr_extra_uit), zodat een extra die later bijkomt meteen werkt.
+ * (optie hlwr_extra_uit), zodat een extra die later bijkomt meteen werkt. Uitzondering: de extra's in
+ * HLWR_EXTRA_STANDAARD_UIT, die iets veranderen aan wat een bezoeker krijgt, blijven uit tot iemand ze bewust aanzet; dat
+ * wordt bewaard in de optie hlwr_extra_bewust_aan.
  *
  * Zolang de oude plugin nog actief is, houdt de extra zich stil: twee plugins die hetzelfde doen, zitten elkaar in de
  * weg. De instellingen van de oude plugin worden wel al overgenomen (zie de bestanden hierboven), want bij het
@@ -30,8 +34,12 @@ function hlwr_extras() {
 		'menu'       => array( 'Menu herschikken', 'Het menu van wp-admin ordenen, hernoemen en opruimen: items verslepen, ook naar een ander menu of naar het hoofdmenu, en items verbergen.', 'Een verborgen item is enkel uit het menu weg: wie het adres kent, kan de pagina nog openen.' ),
 		'volgorde'   => array( 'Volgorde slepen', 'In elk lijstscherm van inhoud (berichten, pagina\'s, eigen berichttypes, categorieën, tags en eigen taxonomieën) de volgorde bepalen door te slepen. De voorkant volgt die volgorde waar het thema er zelf geen kiest.', 'Een lijst die nog nooit gesleept is, blijft gesorteerd zoals WordPress dat doet: berichten op datum, categorieën op naam.' ),
 		'dupliceren' => array( 'Dupliceren', 'Een link Dupliceren bij elk bericht, elke pagina en elk item van een eigen berichttype. De kopie is een concept met dezelfde inhoud, velden, categorieën en uitgelichte afbeelding.' ),
+		'markdown'   => array( 'Markdown voor AI-agents', 'Een AI-agent die met Accept: text/markdown om een pagina vraagt, krijgt op hetzelfde adres enkel de inhoud, als Markdown. Ook een 404 heeft dan een korte uitleg in Markdown. Browsers en zoekmachines krijgen de gewone pagina.', 'Staat standaard uit. Gebruikt de site een paginacache (een plugin, de hosting of een CDN), kijk dan na of die rekening houdt met de header Vary: Accept.' ),
 	);
 }
+
+/** De extra's die uit staan tot iemand ze bewust aanzet. */
+const HLWR_EXTRA_STANDAARD_UIT = array( 'markdown' );
 
 /**
  * De plugin die een extra vervangt: sleutel => array( naam, mappen in wp-content/plugins ).
@@ -70,13 +78,16 @@ function hlwr_oude_plugin( $sleutel ) {
 }
 
 /**
- * Staat de schakelaar van deze extra aan? Alles wat niet bewust uitgeschakeld is, staat aan.
+ * Staat de schakelaar van deze extra aan? Alles wat niet bewust uitgeschakeld is, staat aan, behalve HLWR_EXTRA_STANDAARD_UIT.
  *
  * @param string $sleutel Sleutel uit hlwr_extras().
  * @return bool
  */
 function hlwr_extra_gekozen( $sleutel ) {
 	static $uit = null;
+	if ( in_array( $sleutel, HLWR_EXTRA_STANDAARD_UIT, true ) ) {
+		return in_array( $sleutel, (array) get_option( 'hlwr_extra_bewust_aan', array() ), true );
+	}
 	if ( null === $uit ) {
 		$uit = (array) get_option( 'hlwr_extra_uit', array() );
 	}
@@ -145,12 +156,22 @@ add_action( 'admin_init', function () {
 		'default'           => array(),
 		// Het formulier stuurt de extra's die aan staan; bewaard wordt de rest. Buiten het formulier blijft de waarde zelf.
 		'sanitize_callback' => function ( $waarde ) {
-			$alle = array_keys( hlwr_extras() );
+			$alle = array_diff( array_keys( hlwr_extras() ), HLWR_EXTRA_STANDAARD_UIT );
 			if ( isset( $_POST['option_page'] ) && 'hlwr' === $_POST['option_page'] ) {
 				$aan = isset( $_POST['hlwr_extra'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['hlwr_extra'] ) ) : array();
 				return array_values( array_diff( $alle, $aan ) );
 			}
 			return array_values( array_intersect( (array) $waarde, $alle ) );
+		},
+	) );
+	register_setting( 'hlwr', 'hlwr_extra_bewust_aan', array(
+		'type'              => 'array',
+		'default'           => array(),
+		'sanitize_callback' => function ( $waarde ) {
+			if ( isset( $_POST['option_page'] ) && 'hlwr' === $_POST['option_page'] ) {
+				$waarde = isset( $_POST['hlwr_extra'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['hlwr_extra'] ) ) : array();
+			}
+			return array_values( array_intersect( HLWR_EXTRA_STANDAARD_UIT, (array) $waarde ) );
 		},
 	) );
 } );

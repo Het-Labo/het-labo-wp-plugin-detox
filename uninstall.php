@@ -12,6 +12,7 @@ delete_option( 'hlwr_terug_aan' );
 delete_option( 'hlwr_bewust_uit' );
 // De extra's (sinds 1.8.0). De gesleepte volgorde zelf (menu_order, term_order) blijft staan: ze hoort bij de inhoud.
 delete_option( 'hlwr_extra_uit' );
+delete_option( 'hlwr_extra_bewust_aan' );
 delete_option( 'hlwr_menu' );
 delete_option( 'hlwr_volgorde' );
 delete_transient( 'hlwr_volgorde_kolom_ok' );

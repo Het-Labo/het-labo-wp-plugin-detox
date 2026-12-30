@@ -333,7 +333,7 @@ function hlwr_instellingen_script() {
 }
 
 /**
- * Het tabblad Extra's: per extra een schakelaar die standaard aan staat (groen = de functie werkt).
+ * Het tabblad Extra's: per extra een schakelaar, standaard aan behalve HLWR_EXTRA_STANDAARD_UIT (groen = de functie werkt).
  *
  * @return void
  */

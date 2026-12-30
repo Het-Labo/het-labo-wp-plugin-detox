@@ -35,6 +35,9 @@ jobs:
           while IFS= read -r f; do php -l "$f" > /dev/null || fouten=1; done < <(find . -name '*.php' -not -path './vendor/*' -not -path './.git/*')
           [ "$fouten" = 0 ] || { echo "Syntaxisfout in een PHP-bestand."; exit 1; }
 
+      - name: Tests
+        run: php tests/markdown.php
+
       - name: Versie nakijken
         run: |
           tag="${GITHUB_REF_NAME#v}"
