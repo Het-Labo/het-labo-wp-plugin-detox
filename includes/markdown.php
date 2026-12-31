@@ -48,6 +48,15 @@ function hlwr_markdown_headers( $versie ) {
 	}
 	if ( 'markdown' === $versie ) {
 		header( 'Content-Type: text/markdown; charset=utf-8' );
+		// Veel .htaccess-bestanden geven een type dat ze niet kennen een maand mee (ExpiresDefault), tenzij er al een Expires
+		// staat. Wat WordPress of een plugin zelf koos (bijvoorbeeld no-store bij een 404), blijft.
+		$al = strtolower( implode( "\n", headers_list() ) ) . "\n";
+		if ( ! preg_match( '/^cache-control:/m', $al ) ) {
+			header( 'Cache-Control: max-age=0' );
+		}
+		if ( ! preg_match( '/^expires:/m', $al ) ) {
+			header( 'Expires: ' . gmdate( 'D, d M Y H:i:s' ) . ' GMT' );
+		}
 		return;
 	}
 	status_header( 406 );

@@ -69,16 +69,19 @@ wpdo 'do_action( "admin_init" ); $_POST = array( "option_page" => "hlwr", "hlwr_
 toets 'de schakelaar bewaart' 'lijf "[[\"dupliceren\"],[\"markdown\"]]"'
 
 haal -H "$md" "$b/"; toets 'homepage in Markdown' 'status 200 && kop "content-type: text/markdown; charset=utf-8" && kop "vary: accept" && lijf "Hallo **wereld**, [over ons]($b/over/)." && ! lijf "<"'
+toets 'Markdown wordt niet bewaard' 'kop "cache-control: max-age=0" && kop "expires: .* GMT"'
 haal -H 'Accept: text/html' "$b/"; toets 'homepage in HTML, met Vary' 'status 200 && kop "content-type: text/html; charset=UTF-8" && kop "vary: accept"'
 toets 'de HTML is dezelfde als zonder de extra' 'cmp -s "$werk/voor.html" "$werk/lijf"'
 haal -H 'Accept:' "$b/"; toets 'zonder Accept: HTML' 'kop "content-type: text/html; charset=UTF-8"'
 haal "$b/"; toets '*/*: HTML' 'kop "content-type: text/html; charset=UTF-8"'
 haal -H 'Accept: text/markdown, text/html, */*' "$b/hello-world/"; toets 'bericht, Accept van Claude Code' 'status 200 && kop "content-type: text/markdown; charset=utf-8" && lijf "# Hello world!"'
 haal -I -H "$md" "$b/"; toets 'HEAD zoals GET' 'status 200 && kop "content-type: text/markdown; charset=utf-8" && kop "vary: accept"'
+toets 'HEAD: zelfde bewaartijd' 'kop "cache-control: max-age=0" && kop "expires: .* GMT"'
 haal -H 'Accept: application/pdf' "$b/"; toets '406' 'status 406 && kop "content-type: text/plain; charset=utf-8" && kop "vary: accept" && kop "cache-control: no-store" && lijf "- text/markdown"'
 haal -X POST -H "$md" "$b/"; toets 'POST blijft HTML' 'kop "content-type: text/html; charset=UTF-8"'
 
 haal -L -H "$md" "$b/bestaat-niet"; toets '404 in Markdown' 'status 404 && kop "content-type: text/markdown; charset=utf-8" && kop "vary: accept" && lijf "# 404: page not found" && lijf "[Sitemap]($b/wp-sitemap.xml)" && ! lijf "llms.txt" && ! lijf "<"'
+toets '404 houdt de no-store van WordPress' 'grep -qiE "^cache-control:.*no-store" "$werk/k" && geen_kop "cache-control: max-age=0$"'
 echo x > "$wp/llms.txt"
 haal -H "$md" "$b/bestaat-niet"; toets '404 verwijst naar llms.txt als die bestaat' 'lijf "($b/llms.txt)"'
 haal -I -H "$md" "$b/bestaat-niet"; toets '404 bij HEAD' 'status 404 && kop "content-type: text/markdown; charset=utf-8"'

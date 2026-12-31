@@ -183,6 +183,8 @@ zoekmachines vragen daar niet om en krijgen dezelfde HTML als voorheen.
 - Beide versies krijgen `Vary: Accept`. **Een paginacache** (plugin, hosting of CDN) die
   daar geen rekening mee houdt, geeft een agent toch de HTML: kijk dat na voor je de
   extra aanzet.
+- De Markdown krijgt bewaartijd 0 (sinds 1.9.1). Anders geeft een `.htaccess` met
+  `ExpiresDefault` haar vaak een maand mee, omdat `text/markdown` er niet in staat.
 - Een 404 blijft een 404, met een korte uitleg en links naar de homepage, de sitemap en
   `llms.txt` (als ze bestaan; filter `hlwr_markdown_404_links`).
 - Wie noch HTML noch Markdown aanvaardt, krijgt een 406. Zonder `Accept` of met `*/*`
